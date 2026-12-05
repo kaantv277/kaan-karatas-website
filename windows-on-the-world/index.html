@@ -108,32 +108,45 @@ function box(w,h,d,x,y,z,m){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m||lmMat);
 function lbox(w,h,d,x,y,z,m){var o=box(w,h,d,x,y,z,m);o.rotation.y=-.506;return o;}
 var lmMat=new T.MeshLambertMaterial({color:0xcfcac0});
 
-/* city: three height groups with window textures (lit windows at night) */
+/* city: dense blocks on the real street grid (Manhattan's avenues and streets), brick, stone and glass colours, lit windows at night */
 function facade(lit){var c=document.createElement('canvas');c.width=64;c.height=128;var g=c.getContext('2d');
- g.fillStyle=lit?'#000':'#c9c4ba';g.fillRect(0,0,64,128);
- for(var y=4;y<128;y+=8)for(var x=3;x<64;x+=8){if(lit){if(Math.random()<.55){g.fillStyle='rgb(255,'+(205+Math.random()*40|0)+','+(130+Math.random()*60|0)+')';g.fillRect(x-1,y-1,7,7);}}else{g.fillStyle=Math.random()<.5?'#5d6672':'#6f7884';g.fillRect(x,y,5,5);}}
- var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.magFilter=T.NearestFilter;return tx;}
-var bGeo=new T.BoxGeometry(1,1,1);bGeo.translate(0,.5,0);
-var dm=new T.Object3D(),col=new T.Color(),groups=[],bMats=[];
-[[0,55,.7],[55,140,2.4],[140,1e9,5]].forEach(function(g){var d=facade(false),l=facade(true);d.repeat.set(1,g[2]);l.repeat.set(1,g[2]);
- var m=new T.MeshLambertMaterial({map:d,emissiveMap:l,emissive:0xffffff,emissiveIntensity:0});bMats.push(m);var im=new T.InstancedMesh(bGeo,m,2400);im.setColorAt(0,new T.Color(1,1,1));groups.push({lo:g[0],hi:g[1],m:im,c:0});scene.add(im);});
+ g.fillStyle=lit?'#000':'#ebe7df';g.fillRect(0,0,64,128);
+ for(var y=10;y<128;y+=8)for(var x=3;x<64;x+=8){if(lit){if(Math.random()<.55){g.fillStyle='rgb(255,'+(205+Math.random()*40|0)+','+(130+Math.random()*60|0)+')';g.fillRect(x-1,y-1,7,7);}}else{g.fillStyle=Math.random()<.5?'#4f5864':'#646d79';g.fillRect(x,y,5,5);}}
+ g.fillStyle=lit?'#000':'#6e6a64';g.fillRect(0,0,64,6); /* roof band: the top face of every building samples this */
+ var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;return tx;}
+var dm=new T.Object3D(),col=new T.Color(),bMats=[];
+var PAL={brick:[[.6,.38,.3],[.5,.32,.26],[.66,.45,.36],[.55,.44,.36]],stone:[[.76,.69,.57],[.84,.8,.72],[.66,.64,.6],[.9,.88,.84]],glass:[[.38,.42,.46],[.55,.58,.6],[.7,.72,.73],[.3,.32,.34]]};
 function inPark(v,w){return (v>7300&&v<11300&&w>350&&w<1150)||(v>-1380&&v<-1080&&w>-350&&w<500);}
 function zoneH(v,w){
- if(w>-450&&w<1500&&v>-1400){ if(v<900)return [60,240]; if(v>3000&&v<6500)return [90,300]; return [25,80];}
- if(w<=-2100&&w>-3300&&v>-900&&v<900)return [40,170];
- if(w>=2100&&w<3300&&v>-600&&v<600)return [30,120];
- return [10,35];}
-for(var tries=0;tries<30000;tries++){
- var x=(Math.random()*2-1)*11000,z=(Math.random()*2-1)*11000;if(Math.hypot(x,z)>11000)continue;
- if(Math.random()>Math.pow(1-Math.hypot(x,z)/11000,.4)+.1)continue;
- var q=VW(x,z);if(isWater(x,z)||inPark(q[0],q[1])||Math.hypot(x,z)<170||Math.hypot(x-60,z-130)<70)continue;
- var hr=zoneH(q[0],q[1]),h=hr[0]+Math.pow(Math.random(),2.2)*(hr[1]-hr[0]),w=18+Math.random()*30,d=18+Math.random()*30;
- var G=groups.filter(function(g){return h>=g.lo&&h<g.hi})[0];if(G.c>=2400)continue;
- dm.position.set(x,STREET,z);dm.scale.set(w,h,d);dm.rotation.y=-.506;dm.updateMatrix();G.m.setMatrixAt(G.c,dm.matrix);
- var g2=.75+Math.random()*.25;col.setRGB(g2,g2*.98,g2*.94);G.m.setColorAt(G.c,col);G.c++;}
-groups.forEach(function(g){g.m.count=g.c;g.m.instanceMatrix.needsUpdate=true;if(g.m.instanceColor)g.m.instanceColor.needsUpdate=true;});
-/* street grid, Central Park and Battery Park */
-(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.fillStyle='#7a776e';g.fillRect(0,0,128,128);g.fillStyle='#4f4d48';g.fillRect(0,0,128,10);g.fillRect(0,0,6,128);
+ if(w>-450&&w<1500&&v>-1400){ if(v<900)return [50,240]; if(v>3000&&v<6500)return [60,300]; if(v>11300)return [30,90]; return [20,70];}
+ if(w<=-2100&&w>-3300&&v>-900&&v<900)return [30,170];
+ if(w>=2100&&w<3300&&v>-600&&v<600)return [25,120];
+ return [8,30];}
+var BL=[],RMAX=10500,LMK=[P(4300,700),P(5300,1250),P(650,350),P(250,1550),P(-50,2050)];
+function lot(v,w,lw,ld){var p=P(v,w),x=p[0],z=p[1],dist=Math.hypot(x,z);if(dist>RMAX||dist<170||Math.hypot(x-40,z-120)<75||isWater(x,z)||inPark(v,w))return;
+ var hr=zoneH(v,w),h=hr[0]+Math.pow(Math.random(),2.4)*(hr[1]-hr[0]);if(Math.random()<.04)h*=1.6;h=Math.min(h,250);if(LMK.some(function(q){return Math.hypot(x-q[0],z-q[1])<70}))return;
+ var k=h>110?'glass':(h>45?(Math.random()<.5?'stone':'brick'):(Math.random()<.7?'brick':'stone')),c=PAL[k][Math.random()*4|0],s=.88+Math.random()*.24;
+ BL.push([x,z,lw*(.82+Math.random()*.16),h,ld*(.8+Math.random()*.18),c[0]*s,c[1]*s,c[2]*s]);}
+function block(v0,v1,w0,w1,step){var rows=(v1-v0)>50?2:1,rd=(v1-v0)/rows;for(var r=0;r<rows;r++){var w=w0;while(w<w1){var lw=Math.min(w1-w,step*(.7+Math.random()*.8));if(lw<8)break;lot(v0+rd*(r+.5),w+lw/2,lw,rd);w+=lw;}}}
+for(var v=-9000;v<16500;){
+ var man=true,dv=(v>900)?80:110;
+ for(var w=-9000;w<9000;){var inM=(w>-450&&w<1500&&v>-1400),dw=inM?(v>900?270:130):120,p0=P(v,w),d0=Math.hypot(p0[0],p0[1]);
+  if(d0<RMAX+400){var far=Math.max(1,d0/3500);
+   if(inM)block(v+(v>900?9:8),v+dv-9,w+15,w+dw-15,32*Math.min(far,2.2));
+   else if(Math.random()<1.1-far*.12)block(v+9,v+dv*Math.min(far,2.5)-9,w+9,w+dw*Math.min(far,2.5)-9,36*far);}
+  w+=inM?dw:dw*Math.min(far||1,2.5);}
+ v+=dv;}
+[[0,30,.45],[30,70,1.1],[70,150,2.4],[150,1e9,5]].forEach(function(gp){var list=BL.filter(function(b){return b[3]>=gp[0]&&b[3]<gp[1]});if(!list.length)return;
+ var d=facade(false),l=facade(true);d.repeat.set(1,gp[2]);l.repeat.set(1,gp[2]);
+ var geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);var uv=geo.attributes.uv;for(var i=8;i<16;i++)uv.setXY(i,.5,.985/gp[2]);
+ var m=new T.MeshLambertMaterial({map:d,emissiveMap:l,emissive:0xffffff,emissiveIntensity:0});bMats.push(m);
+ var im=new T.InstancedMesh(geo,m,list.length);list.forEach(function(b,i){dm.position.set(b[0],STREET,b[1]);dm.scale.set(b[2],b[3],b[4]);dm.rotation.set(0,-.506,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);col.setRGB(b[5],b[6],b[7]);im.setColorAt(i,col);});
+ im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;scene.add(im);});
+window.__cityCount=BL.length;
+/* ground between buildings: streets and rooftops seen from above */
+(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.fillStyle='#5e5a54';g.fillRect(0,0,128,128);
+ for(var i=0;i<60;i++){var cc=PAL.brick.concat(PAL.stone)[Math.random()*8|0];g.fillStyle='rgb('+(cc[0]*200|0)+','+(cc[1]*200|0)+','+(cc[2]*200|0)+')';g.fillRect(12+Math.random()*104,12+Math.random()*104,6+Math.random()*16,6+Math.random()*16);}
+ g.fillStyle='#3e3d3b';g.fillRect(0,0,128,10);g.fillRect(0,0,8,128);
  var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(700,700);tx.anisotropy=4;land.material.map=tx;land.material.color.set(0xffffff);land.material.needsUpdate=true;land.rotation.z=.506;})();
 var parkM=new T.MeshLambertMaterial({color:0x4f6b3a});
 function greenArea(v0,v1,w0,w1){var c=P((v0+v1)/2,(w0+w1)/2),m=new T.Mesh(new T.PlaneGeometry(w1-w0,v1-v0),parkM);m.rotation.order='YXZ';m.rotation.y=-.506;m.rotation.x=-Math.PI/2;m.position.set(c[0],STREET-.5,c[1]);scene.add(m);}
@@ -143,8 +156,20 @@ var cloudTex=(function(){var c=document.createElement('canvas');c.width=c.height
 var clouds=[];for(var ci=0;ci<18;ci++){var cm=new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.8,depthWrite:false,fog:false});var spr=new T.Sprite(cm);var ca=Math.random()*Math.PI*2,cr=6000+Math.random()*7000;spr.position.set(Math.cos(ca)*cr,900+Math.random()*1800,Math.sin(ca)*cr);var cs=2200+Math.random()*2600;spr.scale.set(cs,cs*.45,1);scene.add(spr);clouds.push(cm);}
 
 /* landmarks, placed by real direction and distance from the North Tower */
-var stMat=new T.MeshPhongMaterial({color:0xb9bec4,shininess:40,specular:0x888888});
-var st=new T.Mesh(new T.BoxGeometry(63,417,63),stMat);st.position.set(40,STREET+208.5,120);scene.add(st); /* South Tower */
+/* South Tower: 59 narrow aluminium-clad columns per face with slit windows between, mechanical floors and a white parapet */
+var stTex=(function(lit){var out=[];[0,1].forEach(function(L){var c=document.createElement('canvas');c.width=1024;c.height=2048;var g=c.getContext('2d'),fh=2048/110,cw=1024/59;
+ g.fillStyle=L?'#000':'#3a4148';g.fillRect(0,0,1024,2048);
+ if(L){for(var f=0;f<110;f++)for(var i=0;i<59;i++)if(Math.random()<.4){g.fillStyle='rgba(255,'+(210+Math.random()*40|0)+',150,'+(.6+Math.random()*.4)+')';g.fillRect(i*cw+cw*.66,2048-(f+1)*fh+2,cw*.3,fh-4);}}
+ else{for(var i=0;i<59;i++){var x=i*cw,gr=g.createLinearGradient(x,0,x+cw*.66,0);gr.addColorStop(0,'#9aa1a8');gr.addColorStop(.45,'#d9dde1');gr.addColorStop(1,'#a3aab1');g.fillStyle=gr;g.fillRect(x,0,cw*.66,2048);}
+  for(var f=0;f<110;f++){g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,2048-f*fh,1024,1);}
+  [[41,43],[75,77],[107,109]].forEach(function(m){g.fillStyle='rgba(150,156,162,.75)';g.fillRect(0,2048-m[1]*fh,1024,(m[1]-m[0])*fh);for(var y=2048-m[1]*fh;y<2048-m[0]*fh;y+=3){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,y,1024,1);}});
+  g.fillStyle='#e9ebec';g.fillRect(0,0,1024,10);}
+ var t=new T.CanvasTexture(c);t.anisotropy=8;out.push(t);});return out;})();
+var stMat=new T.MeshStandardMaterial({color:0xffffff,map:stTex[0],emissiveMap:stTex[1],emissive:0x000000,metalness:.45,roughness:.4});
+var stRoof=new T.MeshLambertMaterial({color:0x9c9d9b});
+var st=new T.Mesh(new T.BoxGeometry(63,417,63),[stMat,stMat,stRoof,stRoof,stMat,stMat]);st.position.set(40,STREET+208.5,120);scene.add(st); /* South Tower */
+[[0,0,30,2.2,26],[14,-18,8,2.5,7],[-18,16,7,1.8,10],[-20,-20,5,3,5]].forEach(function(r){box(r[2],r[3],r[4],40+r[0],STREET+417,120+r[1],stRoof);});
+[[-8,6,6],[10,10,4],[2,-10,5]].forEach(function(a){box(.3,a[2],.3,40+a[0],STREET+419,120+a[1],stRoof);});
 var E1=P(4300,700),ex=E1[0],ez=E1[1]; /* Empire State Building, about 4.4 km north-north-east */
 lbox(130,90,60,ex,STREET,ez);lbox(80,180,45,ex,STREET+90,ez);lbox(50,100,35,ex,STREET+270,ez);lbox(20,40,20,ex,STREET+370,ez);lbox(4,60,4,ex,STREET+410,ez);
 var C1=P(5300,1250),cx=C1[0],cz=C1[1]; /* Chrysler Building */
@@ -197,7 +222,7 @@ function envCanvas(night){return ctex(512,256,function(g,w,h){
  g.fillStyle=night?'#3a2e24':'#ddd5c8';for(var x=0;x<w;x+=w/24)g.fillRect(x,h*.42,6,h*.2);
  if(night){for(var i=0;i<900;i++){g.fillStyle='rgba(255,'+(200+Math.random()*50|0)+',140,'+rnd(.3,1)+')';g.fillRect(rnd(0,w),rnd(h*.5,h*.62),1,1);}
   for(var j=0;j<40;j++){var x2=rnd(0,w),y2=rnd(h*.05,h*.35),r=g.createRadialGradient(x2,y2,0,x2,y2,8);r.addColorStop(0,'rgba(255,225,170,1)');r.addColorStop(1,'rgba(255,225,170,0)');g.fillStyle=r;g.fillRect(x2-8,y2-8,16,16);}}});}
-var pmrem=new T.PMREMGenerator(renderer),envDay=pmrem.fromEquirectangular(envCanvas(false)).texture,envNight=pmrem.fromEquirectangular(envCanvas(true)).texture;pmrem.dispose();
+var pmrem=new T.PMREMGenerator(renderer),envDay=pmrem.fromEquirectangular(envCanvas(false)).texture,envNight=pmrem.fromEquirectangular(envCanvas(true)).texture;pmrem.dispose();stMat.envMap=envDay;stMat.needsUpdate=true;
 function std(o){var m=new T.MeshStandardMaterial(o);if(o.map&&!o.emissiveMap)m.emissiveMap=o.map;m.envMap=envDay;if(o.envMapIntensity==null)m.envMapIntensity=.35;return m;}
 
 var carpet=std({color:0x6a3a2c,map:carpetTex,bumpMap:carpetTex,bumpScale:.025,roughness:1,metalness:0,envMapIntensity:.1});
@@ -280,12 +305,12 @@ var blobM=new T.MeshBasicMaterial(Object.assign({map:blobTex},aoM)),edgeM=new T.
 var blobG=new T.PlaneGeometry(1,1);blobG.rotateX(-Math.PI/2);
 function blobs(list,sx,sz){var m=new T.InstancedMesh(blobG,blobM,list.length),n=0;list.forEach(function(p){dm.position.set(p[0],p[1]+.006,p[2]);dm.rotation.set(0,p[3]||0,0);dm.scale.set(sx,1,sz);dm.updateMatrix();m.setMatrixAt(n++,dm.matrix);});m.count=n;scene.add(m);}
 blobs(TB,1.75,1.75);blobs(CH,.75,.75);blobs(colPos.map(function(c){return [c[0],0,c[1]];}),1.25,1.25);
-function strip(len,w,x,y,z,dx,dz){var g=new T.PlaneGeometry(len,w);g.rotateX(-Math.PI/2);var m=new T.Mesh(g,edgeM);m.position.set(x,y+.007,z);m.rotation.y=Math.atan2(-dx,-dz);scene.add(m);}
+function aoStrip(len,w,x,y,z,dx,dz){var g=new T.PlaneGeometry(len,w);g.rotateX(-Math.PI/2);var m=new T.Mesh(g,edgeM);m.position.set(x,y+.007,z);m.rotation.y=Math.atan2(-dx,-dz);scene.add(m);}
 [[0,-1],[1,0],[0,1],[-1,0]].forEach(function(d){
- strip(2*R,.8,d[0]*(R-.7),0,d[1]*(R-.7),d[0],d[1]);/* floor under the window sill */
- strip(2*E,.7,d[0]*(E+.35),0,d[1]*(E+.35),-d[0],-d[1]);/* lower floor at the foot of the tier step */
- strip(2*E,.7,d[0]*(E-.85),TIER,d[1]*(E-.85),d[0],d[1]);/* under the banquettes */
- strip(2*R-20,.9,d[0]*(R-10+.45),TIER,d[1]*(R-10+.45),-d[0],-d[1]);/* foot of the wood-panelled core */
+ aoStrip(2*R,.8,d[0]*(R-.7),0,d[1]*(R-.7),d[0],d[1]);/* floor under the window sill */
+ aoStrip(2*E,.7,d[0]*(E+.35),0,d[1]*(E+.35),-d[0],-d[1]);/* lower floor at the foot of the tier step */
+ aoStrip(2*E,.7,d[0]*(E-.85),TIER,d[1]*(E-.85),d[0],d[1]);/* under the banquettes */
+ aoStrip(2*R-20,.9,d[0]*(R-10+.45),TIER,d[1]*(R-10+.45),-d[0],-d[1]);/* foot of the wood-panelled core */
 });
 
 /* 1970s pendant lamps over the window tables, and ceiling lights */
@@ -330,7 +355,7 @@ function setTime(h){
  if(dusk>0){top.lerp(cDusk.top,dusk*.6);hor.lerp(cDusk.hor,dusk*.85);}
  skyU.top.value.copy(top);skyU.hor.value.copy(hor);skyU.sunDir.value.copy(dir);skyU.sunAmt.value=smooth(-.1,.05,el);
  skyU.sunCol.value.setRGB(1,.75+.25*day,.5+.5*day);
- scene.fog.color.copy(hor);scene.fog.near=1200+day*800;scene.fog.far=9000+day*7000;
+ scene.fog.color.copy(hor);scene.fog.near=150+day*250;scene.fog.far=7000+day*7500;
  sun.position.copy(dir).multiplyScalar(5000);sun.intensity=Math.max(el,0)*1.2;sun.color.copy(skyU.sunCol.value);
  hemi.intensity=.15+.75*day;hemi.color.copy(top).lerp(new T.Color(0xffffff),.5);hemi.groundColor.setRGB(.25*day+.05,.27*day+.05,.3*day+.07);
  var night=1-day;room.intensity=.12;
@@ -339,7 +364,7 @@ function setTime(h){
  bMats.forEach(function(m){m.emissiveIntensity=1.6*smooth(.3,.9,night);});
  clouds.forEach(function(m){m.opacity=.75*day+.2*(dawn+dusk);m.color.copy(hor).lerp(new T.Color(0xffffff),.55*day);});
  parkM.color.setRGB(.31,.42,.23).multiplyScalar(.35+.65*day);
- stMat.color.setRGB(.73,.75,.77).multiplyScalar(.3+.7*day);stMat.emissive.setRGB(.42,.34,.22).multiplyScalar(.6*night);
+ stMat.color.setRGB(1,1,1).multiplyScalar(.35+.65*day);stMat.emissive.setRGB(1,.88,.65).multiplyScalar(.9*smooth(.3,.9,night));stMat.envMapIntensity=.2+.6*day;
  lampMat.color.setRGB(1,.89,.69).multiplyScalar(.6+.4*night);
  var hh=Math.floor(h)%24,mm=Math.round((h-Math.floor(h))*60);if(mm===60){mm=0;hh=(hh+1)%24;}
  document.getElementById('clock').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
