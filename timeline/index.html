@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="An illustrated timeline of the World Trade Center, from the first plans in 1960 and Radio Row to construction, September 11, 2001, and the rebuilt site. By Kaan Karataş."><meta name="theme-color" content="#081426"><link rel="canonical" href="https://kaantv277.github.io/kaan-karatas-website/timeline/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kaan Karataş">
+  <meta property="og:title" content="World Trade Center Timeline, 1960–2026 | Kaan Karataş">
+  <meta property="og:description" content="An illustrated timeline of the World Trade Center, from the first plans and Radio Row to September 11, 2001, and the rebuilt site.">
+  <meta property="og:url" content="https://kaantv277.github.io/kaan-karatas-website/timeline/">
+  <meta property="og:image" content="https://kaantv277.github.io/kaan-karatas-website/images/wtc-1973.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Kaan Karataş"><title>World Trade Center Timeline, 1960–2026 | Kaan Karataş</title><link rel="stylesheet" href="../css/style.css?v=15"><script src="../js/main.js?v=15" defer></script><script data-goatcounter="https://kaankaratas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+.tl-wrap{display:grid;grid-template-columns:minmax(260px,.8fr) 1.2fr;gap:60px;padding:80px 12% 100px;border-bottom:1px solid var(--line)}
+.tl-stage{position:sticky;top:30px;align-self:start;background:var(--card);border:1px solid var(--line);padding:22px 22px 14px}
+.tl-stage svg{display:block;width:100%;height:auto;overflow:visible}
+.tl-year{font:500 3.2rem/1 var(--serif);letter-spacing:-.03em;color:var(--ink);margin:0 0 4px;transition:opacity .4s}
+.tl-label{font:600 .74rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;min-height:1.2em}
+.tl-note{font:italic .8rem var(--serif);color:var(--muted);margin:10px 0 0}
+/* tower parts */
+.t{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .9s ease}
+.ground{stroke:var(--ink-2)}
+.tower rect{fill:#e9e0cf;stroke:var(--ink-2);stroke-width:1}
+.tower .win{stroke:#b9ab93;stroke-width:.6}
+.old rect{fill:#efe7d8;stroke:#9a8f7c;stroke-width:.8}
+.beam{fill:url(#beamGrad);opacity:0;transition:opacity 1.4s ease}
+.newt path{fill:#e9e0cf;stroke:var(--ink-2);stroke-width:1}
+.pools rect{fill:#3a362f;opacity:0;transition:opacity 1s ease}
+.flash{fill:var(--accent);opacity:0;transition:opacity .6s}
+/* stages */
+#scene .north,#scene .south{transform:scaleY(0)}
+#scene .antenna{transform:scaleY(0)}
+#scene .newt{transform:scaleY(0)}
+#scene[data-stage="0"] .old{opacity:1}
+#scene .old{opacity:1;transition:opacity .9s}
+#scene:not([data-stage="0"]) .old{opacity:0}
+#scene[data-stage="2"] .north{transform:scaleY(.45)}
+#scene[data-stage="3"] .north{transform:scaleY(1)}#scene[data-stage="3"] .south{transform:scaleY(.55)}
+#scene[data-stage="4"] .north,#scene[data-stage="4"] .south,#scene[data-stage="5"] .north,#scene[data-stage="5"] .south,#scene[data-stage="6"] .north,#scene[data-stage="6"] .south{transform:scaleY(1)}
+#scene[data-stage="5"] .antenna,#scene[data-stage="6"] .antenna{transform:scaleY(1)}
+#scene[data-stage="6"] .flash{opacity:.9}
+#scene[data-stage="7"] .beam,#scene[data-stage="8"] .beam{opacity:1}
+#scene[data-stage="8"] .newt{transform:scaleY(1)}
+#scene[data-stage="8"] .pools rect{opacity:.85}
+#scene[data-stage="1"] .pit{opacity:1}
+.pit{fill:#d8ccb6;opacity:0;transition:opacity .9s}
+/* events */
+.tl-list{list-style:none;margin:0;padding:0;position:relative}
+.tl-list:before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--line)}
+.ev{position:relative;padding:0 0 46px 34px;opacity:.25;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.ev.in{opacity:1;transform:none}
+.ev:before{content:'';position:absolute;left:-5px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);transition:background .4s}
+.ev.in:before{background:var(--accent)}
+.ev time{display:block;font:600 .78rem var(--sans);letter-spacing:.05em;color:var(--accent);margin-bottom:6px}
+.ev h3{font:500 1.6rem/1.2 var(--serif);margin:0 0 10px;color:var(--ink)}
+.ev p{margin:0;font-size:1.05rem;line-height:1.75;color:var(--ink-2)}
+.ev figure{margin:18px 0 0;background:var(--paper-2);border:1px solid var(--line);padding:10px 10px 0}
+.ev figure img{display:block;width:100%;height:auto}
+.ev figcaption{font:italic .8rem var(--serif);color:var(--muted);padding:8px 2px 10px}
+.ev.sep11 h3{color:var(--accent)}
+.ev .minutes{list-style:none;padding:0;margin:14px 0 0;font:.92rem/1.7 var(--sans);color:var(--ink-2)}
+.ev .minutes b{display:inline-block;min-width:4.6em;color:var(--ink)}
+.tl-sources{font:.85rem/1.7 var(--sans);color:var(--muted)}
+@media (max-width:900px){.tl-wrap{grid-template-columns:1fr;gap:24px;padding:40px 7% 70px}.tl-stage{top:0;z-index:3;padding:12px 14px 8px;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.tl-year{font-size:2rem}.tl-note{display:none}}
+@media (prefers-reduced-motion:reduce){.t,.ev,.beam,.pools rect,.flash,.pit,#scene .old{transition:none}.ev{opacity:1;transform:none}}
+</style></head>
+<body>
+<header class="site-header"><a class="wordmark" href="../">KK<span>.</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../">Home</a><a href="../archive/">Archive</a><a class="active" href="./">Timeline</a><a href="../writing/">Writing</a><a href="../book/">Book</a><a href="../blog/">Blog</a><a href="../about/">About</a><a href="../contact/">Contact</a></nav></header>
+<main class="page-main">
+<section class="page-hero"><p class="eyebrow">TIMELINE · WORLD TRADE CENTER</p><h1>From Radio Row<br><em>to the rebuilt site.</em></h1><p class="page-lead">The World Trade Center from the first plans in 1960 to today. Scroll down: the drawing changes with each period.</p></section>
+
+<section class="tl-wrap">
+  <div class="tl-stage" aria-hidden="true">
+    <div><p class="tl-year" id="tl-year">1960</p><p class="tl-label" id="tl-label">Lower Manhattan</p></div>
+    <svg id="scene" data-stage="0" viewBox="0 0 300 330" role="img">
+      <defs><linearGradient id="beamGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7a1f2b" stop-opacity=".55"/><stop offset="1" stop-color="#7a1f2b" stop-opacity="0"/></linearGradient></defs>
+      <g class="old">
+        <rect x="40" y="276" width="26" height="24"/><rect x="70" y="268" width="22" height="32"/><rect x="96" y="280" width="30" height="20"/><rect x="130" y="270" width="20" height="30"/><rect x="154" y="278" width="28" height="22"/><rect x="186" y="266" width="24" height="34"/><rect x="214" y="280" width="30" height="20"/>
+      </g>
+      <rect class="pit" x="70" y="292" width="160" height="8"/>
+      <rect class="beam" x="96" y="0" width="26" height="300"/>
+      <rect class="beam" x="168" y="0" width="26" height="300"/>
+      <g class="tower north t"><rect x="96" y="60" width="44" height="240"/><g class="win"><line x1="104" y1="64" x2="104" y2="298"/><line x1="112" y1="64" x2="112" y2="298"/><line x1="120" y1="64" x2="120" y2="298"/><line x1="128" y1="64" x2="128" y2="298"/></g></g>
+      <rect class="antenna t" x="117" y="18" width="2" height="42" fill="#3a362f"/>
+      <g class="tower south t"><rect x="160" y="64" width="44" height="236"/><g class="win"><line x1="168" y1="68" x2="168" y2="298"/><line x1="176" y1="68" x2="176" y2="298"/><line x1="184" y1="68" x2="184" y2="298"/><line x1="192" y1="68" x2="192" y2="298"/></g></g>
+      <rect class="flash" x="96" y="292" width="108" height="8"/>
+      <g class="pools"><rect x="98" y="294" width="40" height="6"/><rect x="162" y="294" width="40" height="6"/></g>
+      <g class="newt t"><path d="M232 300 L232 70 L246 40 L260 70 L260 300 Z"/><line x1="246" y1="40" x2="246" y2="6" stroke="#3a362f" stroke-width="1.6"/></g>
+      <line class="ground" x1="10" y1="300" x2="290" y2="300" stroke-width="1.2"/>
+    </svg>
+    <p class="tl-note">Line drawing, not to scale.</p>
+  </div>
+
+  <ol class="tl-list">
+    <li class="ev" data-stage="0" data-year="1960" data-label="The first plans"><time>1960</time><h3>The idea of a “world trade center”</h3><p>The Downtown-Lower Manhattan Association, led by David Rockefeller, proposes a world trade center to bring new life to the financial district. The first plan places it on the East River.</p></li>
+    <li class="ev" data-stage="0" data-year="1962" data-label="A new site"><time>1962</time><h3>The project moves west</h3><p>The Port Authority of New York and New Jersey takes over the Hudson &amp; Manhattan Railroad, which becomes PATH. The project moves to the west side, above the railroad terminal. Minoru Yamasaki is chosen as architect, with Emery Roth &amp; Sons as associate architects.</p></li>
+    <li class="ev" data-stage="0" data-year="1964" data-label="Radio Row"><time>1964</time><h3>The design, and the neighborhood in its way</h3><p>Yamasaki's design of two 110-story towers is unveiled. The site was home to Radio Row, a busy district of electronics shops, and close to what was left of Little Syria. Store owners fought the plan in court and lost.</p></li>
+    <li class="ev" data-stage="1" data-year="1966" data-label="Construction begins"><time>1966</time><h3>Groundbreaking</h3><p>Construction starts in August 1966. Engineers build the “bathtub,” a concrete slurry wall that holds back the Hudson River. The earth dug from the site is later used to create new land along the river, where Battery Park City now stands.</p></li>
+    <li class="ev" data-stage="2" data-year="1968" data-label="Steel rises"><time>1968</time><h3>Steel construction of the North Tower</h3><p>Steel work begins on the North Tower (1 World Trade Center). The towers use a “tube” structure: closely spaced steel columns on the outside carry much of the load.</p></li>
+    <li class="ev" data-stage="3" data-year="1970" data-label="Topping out"><time>1970–1971</time><h3>The towers reach the top</h3><p>The North Tower is topped out in December 1970 and the South Tower in July 1971. For a short time, they are the tallest buildings in the world.</p></li>
+    <li class="ev" data-stage="4" data-year="1973" data-label="Opening"><time>4 April 1973</time><h3>The World Trade Center opens</h3><p>The complex is officially dedicated. In the years that follow, it grows into a small city of its own, with shops, restaurants, a hotel, a concourse and transit connections.</p><figure><img src="../images/wtc-1973.webp" width="542" height="800" alt="The World Trade Center sign beneath the North Tower, May 1973" loading="lazy"><figcaption>May 1973 · Photograph by Wil Blanche, U.S. National Archives (public domain)</figcaption></figure></li>
+    <li class="ev" data-stage="4" data-year="1974" data-label="The wire walk"><time>7 August 1974</time><h3>A walk between the towers</h3><p>Philippe Petit walks on a wire stretched between the two towers, about 400 meters above the street. It is one of the moments that makes New Yorkers fall in love with the towers.</p></li>
+    <li class="ev" data-stage="5" data-year="1978" data-label="The antenna"><time>1978–1981</time><h3>The antenna and the hotel</h3><p>A television antenna is added to the top of the North Tower. In 1981 the Vista International Hotel opens at 3 World Trade Center, between the towers; it later becomes the Marriott World Trade Center.</p><figure><img src="../images/wtc-aerial.webp" width="1400" height="1050" alt="Aerial view of Lower Manhattan with the Twin Towers, before 2001" loading="lazy"><figcaption>Lower Manhattan from the air, before 2001 · Carol M. Highsmith, Library of Congress (public domain)</figcaption></figure></li>
+    <li class="ev" data-stage="6" data-year="1993" data-label="The first attack"><time>26 February 1993</time><h3>The 1993 bombing</h3><p>A truck bomb explodes in the underground parking garage beneath the North Tower and the hotel. Six people are killed and more than a thousand are injured. Thousands walk down smoke-filled stairwells. Afterward, the buildings receive new emergency lighting and evacuation improvements.</p></li>
+    <li class="ev" data-stage="5" data-year="2001" data-label="Summer 2001"><time>July 2001</time><h3>A new lease</h3><p>Silverstein Properties signs a 99-year lease for the towers, and Westfield takes over the retail space beneath them. Plans are made to renovate the mall.</p><figure><img src="../images/wtc-skyline-2001.webp" width="825" height="605" alt="The Lower Manhattan skyline with the Twin Towers, 2001" loading="lazy"><figcaption>The skyline, 2001 · Carol M. Highsmith, Library of Congress (public domain)</figcaption></figure></li>
+    <li class="ev sep11" data-stage="7" data-year="2001" data-label="11 September 2001"><time>11 September 2001</time><h3>September 11</h3><p>Hijacked planes are flown into both towers. Both towers collapse, and the Marriott hotel and the other buildings of the complex are destroyed. 2,753 people are killed in New York, including 343 firefighters.</p>
+      <ul class="minutes"><li><b>8:46</b> American Airlines Flight 11 hits the North Tower.</li><li><b>9:03</b> United Airlines Flight 175 hits the South Tower.</li><li><b>9:59</b> The South Tower collapses.</li><li><b>10:28</b> The North Tower collapses.</li><li><b>17:20</b> 7 World Trade Center collapses.</li></ul></li>
+    <li class="ev" data-stage="7" data-year="2002" data-label="Recovery"><time>2001–2002</time><h3>Recovery and remembrance</h3><p>For more than eight months, workers clear the site and search for remains, while debris is examined at the Fresh Kills landfill on Staten Island. In March 2002 the Tribute in Light first shines two beams into the sky. The recovery officially ends on 30 May 2002. Many recovery workers later became ill from the toxic dust.</p></li>
+    <li class="ev" data-stage="7" data-year="2004" data-label="Planning"><time>2003–2004</time><h3>Plans for a new site</h3><p>Daniel Libeskind's master plan is selected in 2003. In 2004, Michael Arad and Peter Walker's design “Reflecting Absence” is chosen for the memorial: two pools in the footprints of the towers.</p></li>
+    <li class="ev" data-stage="8" data-year="2011" data-label="The memorial"><time>11 September 2011</time><h3>The 9/11 Memorial opens</h3><p>On the tenth anniversary, the memorial opens. The names of the victims are inscribed in bronze around the pools, arranged by “meaningful adjacencies,” so that people who were together that day are listed together.</p></li>
+    <li class="ev" data-stage="8" data-year="2014" data-label="The new tower"><time>2014–2016</time><h3>The museum, the new tower, the Oculus</h3><p>The 9/11 Memorial Museum opens in 2014. One World Trade Center opens in November 2014, and the Oculus transit hub in 2016. The Survivors' Stairs, which helped people escape on September 11, are preserved inside the museum.</p></li>
+    <li class="ev" data-stage="8" data-year="2026" data-label="This archive"><time>2026</time><h3>The World Trade Center Archive</h3><p>Twenty-five years later, I publish an open-access archive on the World Trade Center, with testimonies from two survivors and a historian. <a class="arrow-link" href="../archive/">Explore the archive ↗</a></p></li>
+  </ol>
+</section>
+
+<section class="content-section"><p class="eyebrow">SOURCES &amp; IMAGES</p><div class="prose tl-sources"><p>Dates and figures follow the official reports and records used in the World Trade Center Archive, including the 9/11 Commission Report, FEMA 403 and the NIST investigation (NCSTAR 1), and the National September 11 Memorial &amp; Museum. Photographs are public-domain images from the U.S. National Archives and the Library of Congress. The drawing is my own line illustration and is not to scale.</p></div></section>
+</main>
+<footer class="site-footer"><a class="wordmark" href="../">KK<span>.</span></a><p>Independent Researcher · Istanbul</p><p>© <span class="year">2026</span> Kaan Karataş</p></footer>
+<script>
+(function(){
+  var scene=document.getElementById('scene'),y=document.getElementById('tl-year'),l=document.getElementById('tl-label');
+  var evs=[].slice.call(document.querySelectorAll('.ev'));
+  function set(ev){scene.setAttribute('data-stage',ev.dataset.stage);y.textContent=ev.dataset.year;l.textContent=ev.dataset.label;}
+  if(!('IntersectionObserver' in window)){evs.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');set(en.target);}})},{rootMargin:'-45% 0px -45% 0px'});
+  evs.forEach(function(e){io.observe(e)});
+  var rv=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting)en.target.classList.add('in')})},{threshold:.15});
+  evs.forEach(function(e){rv.observe(e)});
+})();
+</script>
+</body></html>
