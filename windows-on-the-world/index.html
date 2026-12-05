@@ -29,6 +29,8 @@
 .v-row input[type=range]{flex:1;accent-color:#7a1f2b;height:28px}
 .v-ticks{display:flex;justify-content:space-between;font:500 .7rem var(--sans);color:#cfc6b6;margin:2px 0 0 88px}
 .v-go{margin-bottom:10px;gap:8px;flex-wrap:wrap;font:600 .74rem var(--sans);color:#cfc6b6}.v-go button{padding:6px 10px;font-size:.72rem;background:rgba(246,241,231,.18);color:#f6f1e7;border:1px solid rgba(246,241,231,.4)}.v-go button.on{background:#f6f1e7;color:#1d1b18}
+.v-pad{position:absolute;right:20px;bottom:118px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px}.v-pad button{background:rgba(246,241,231,.88);color:#1d1b18;border:0;font:700 1rem var(--sans);cursor:pointer;touch-action:none;user-select:none}.v-pad button:active{background:#fff}.v-pad [data-mv=f]{grid-column:2;grid-row:1}.v-pad [data-mv=l]{grid-column:1;grid-row:2}.v-pad [data-mv=b]{grid-column:2;grid-row:2}.v-pad [data-mv=r]{grid-column:3;grid-row:2}
+@media (max-width:700px){.v-pad{bottom:150px;right:10px;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}}
 .v-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(13,17,26,.72);color:#f6f1e7;padding:12px 16px;font:600 .82rem var(--sans);pointer-events:none;transition:opacity .6s}
 .real360{position:relative;aspect-ratio:16/9;background:#0b1424;margin:0 0 18px;border:1px solid var(--line)}.real360 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .v-fallback{color:#f6f1e7;padding:40px;font:1rem/1.6 var(--sans)}
@@ -42,7 +44,8 @@
 <div class="viewer" id="viewer" aria-label="Interactive 360-degree view from Windows on the World">
   <div class="v-labels" id="labels"></div>
   <div class="v-top"><div class="v-clock">TIME<b id="clock">07:00</b></div><div class="v-dir" id="dir">LOOKING NORTH<span>Midtown Manhattan</span></div></div>
-  <div class="v-hint" id="hint">Drag to look around</div>
+  <div class="v-hint" id="hint">Drag to look around · use the arrows to walk</div>
+  <div class="v-pad" aria-label="Walk"><button type="button" data-mv="f" aria-label="Walk forward">▲</button><button type="button" data-mv="l" aria-label="Step left">◀</button><button type="button" data-mv="b" aria-label="Walk back">▼</button><button type="button" data-mv="r" aria-label="Step right">▶</button></div>
   <div class="v-bottom">
     <div class="v-row v-go"><span>Design</span><button type="button" data-period="1976">1976</button><button type="button" data-period="1996">1996</button><span style="margin-left:10px">Go to the</span><button type="button" data-vp="0">North window</button><button type="button" data-vp="1">East</button><button type="button" data-vp="2">South</button><button type="button" data-vp="3">West</button></div>
     <div class="v-row"><button type="button" id="play">▶ Play the day</button><input type="range" id="time" min="5" max="24" step="0.05" value="7" aria-label="Time of day"></div>
@@ -68,7 +71,7 @@ var viewer=document.getElementById('viewer');
 if(!window.THREE){viewer.innerHTML='<p class="v-fallback">The interactive view could not load. Please try again later.</p>';return;}
 var T=THREE,W=viewer.clientWidth,H=viewer.clientHeight;
 var renderer;
-try{renderer=new T.WebGLRenderer({antialias:true});}catch(e){viewer.innerHTML='<p class="v-fallback">Your browser does not support WebGL, which this view needs.</p>';return;}
+try{renderer=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});}catch(e){viewer.innerHTML='<p class="v-fallback">Your browser does not support WebGL, which this view needs.</p>';return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(W,H);viewer.insertBefore(renderer.domElement,viewer.firstChild);
 var scene=new T.Scene();
 var camera=new T.PerspectiveCamera(60,W/H,0.1,30000);camera.position.set(0,1.9,-24.7);camera.rotation.order='YXZ';
@@ -90,14 +93,20 @@ var hemi=new T.HemisphereLight(0xdfe9f5,0x404850,.8);scene.add(hemi);
 var sun=new T.DirectionalLight(0xffffff,1);scene.add(sun);
 var room=new T.AmbientLight(0xffd9a8,.25);scene.add(room);
 
-/* ground and water (north = -z, east = +x) */
-var land=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshLambertMaterial({color:0x6b6a63}));land.rotation.x=-Math.PI/2;land.position.y=STREET-2;scene.add(land);
+/* geography: Manhattan runs about 29 degrees east of north. v = distance up the island, w = distance across (east +) */
+var CA=Math.cos(.506),SA=Math.sin(.506);
+function P(v,w){return [SA*v+CA*w,-(CA*v-SA*w)];}
+function VW(x,z){return [SA*x-CA*z,CA*x+SA*z];}
+var land=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshLambertMaterial({color:0x6b6a63}));land.rotation.x=-Math.PI/2;land.position.y=STREET-8;scene.add(land);
 var waterMat=new T.MeshPhongMaterial({color:0x3b5a73,shininess:60,specular:0x667788});
-function water(x0,x1,z0,z1){var m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),waterMat);m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,STREET-1,(z0+z1)/2);scene.add(m);}
-water(-2100,-450,-30000,1400); /* Hudson River */
-water(-30000,30000,1400,30000); /* Upper Bay */
-water(1150,1750,-30000,1400);   /* East River */
-function isWater(x,z){return (x>-2100&&x<-450&&z<1400)||z>1400||(x>1150&&x<1750&&z<1400);}
+function strip(v0,v1,w0,w1){var c=P((v0+v1)/2,(w0+w1)/2),m=new T.Mesh(new T.PlaneGeometry(w1-w0,v1-v0),waterMat);m.rotation.order='YXZ';m.rotation.y=-.506;m.rotation.x=-Math.PI/2;m.position.set(c[0],STREET-1,c[1]);scene.add(m);}
+strip(-1400,30000,-2100,-450);  /* Hudson River */
+strip(-1400,9000,1500,2100);    /* East River */
+strip(-30000,-1400,-3500,2600); /* Upper New York Bay */
+function isWater(x,z){var q=VW(x,z),v=q[0],w=q[1];return (v>-1400&&w>-2100&&w<-450)||(v>-1400&&v<9000&&w>1500&&w<2100)||(v<=-1400&&w>-3500&&w<2600);}
+function box(w,h,d,x,y,z,m){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m||lmMat);o.position.set(x,y+h/2,z);scene.add(o);return o;}
+function lbox(w,h,d,x,y,z,m){var o=box(w,h,d,x,y,z,m);o.rotation.y=-.506;return o;}
+var lmMat=new T.MeshLambertMaterial({color:0xcfcac0});
 
 /* city: three height groups with window textures (lit windows at night) */
 function facade(lit){var c=document.createElement('canvas');c.width=64;c.height=128;var g=c.getContext('2d');
@@ -107,54 +116,52 @@ function facade(lit){var c=document.createElement('canvas');c.width=64;c.height=
 var bGeo=new T.BoxGeometry(1,1,1);bGeo.translate(0,.5,0);
 var dm=new T.Object3D(),col=new T.Color(),groups=[],bMats=[];
 [[0,55,.7],[55,140,2.4],[140,1e9,5]].forEach(function(g){var d=facade(false),l=facade(true);d.repeat.set(1,g[2]);l.repeat.set(1,g[2]);
- var m=new T.MeshLambertMaterial({map:d,emissiveMap:l,emissive:0xffffff,emissiveIntensity:0});bMats.push(m);var im=new T.InstancedMesh(bGeo,m,2200);im.setColorAt(0,new T.Color(1,1,1));groups.push({lo:g[0],hi:g[1],m:im,c:0});scene.add(im);});
-function zoneH(x,z){var dLM=Math.hypot(x-500,z-300),dMT=Math.hypot(x-1400,z+4800);
- if(x>-450&&x<1150&&z<1400){ if(dLM<1300)return [70,240]; return [20,75];}
- if(x>-450&&x<2600&&z<-3200&&z>-6400&&dMT<1700)return [90,300];
- if(x<-2100&&Math.hypot(x+2400,z-200)<900)return [40,170]; return [10,35];}
-function inPark(x,z){var u=(x-3200)*Math.cos(.5)-(z+8700)*Math.sin(.5),v=(x-3200)*Math.sin(.5)+(z+8700)*Math.cos(.5);return Math.abs(u)<420&&Math.abs(v)<2100;}
-for(var tries=0;tries<24000;tries++){
- var r=Math.pow(Math.random(),.6)*9500,a=Math.random()*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(isWater(x,z)||inPark(x,z)||Math.hypot(x,z)<170||Math.hypot(x-60,z-130)<70)continue;
- var hr=zoneH(x,z),h=hr[0]+Math.pow(Math.random(),2.2)*(hr[1]-hr[0]),w=18+Math.random()*30,d=18+Math.random()*30;
- var G=groups.filter(function(q){return h>=q.lo&&h<q.hi})[0];if(G.c>=2200)continue;
- dm.position.set(x,STREET,z);dm.scale.set(w,h,d);dm.rotation.y=.5;dm.updateMatrix();G.m.setMatrixAt(G.c,dm.matrix);
+ var m=new T.MeshLambertMaterial({map:d,emissiveMap:l,emissive:0xffffff,emissiveIntensity:0});bMats.push(m);var im=new T.InstancedMesh(bGeo,m,2400);im.setColorAt(0,new T.Color(1,1,1));groups.push({lo:g[0],hi:g[1],m:im,c:0});scene.add(im);});
+function inPark(v,w){return (v>7300&&v<11300&&w>350&&w<1150)||(v>-1380&&v<-1080&&w>-350&&w<500);}
+function zoneH(v,w){
+ if(w>-450&&w<1500&&v>-1400){ if(v<900)return [60,240]; if(v>3000&&v<6500)return [90,300]; return [25,80];}
+ if(w<=-2100&&w>-3300&&v>-900&&v<900)return [40,170];
+ if(w>=2100&&w<3300&&v>-600&&v<600)return [30,120];
+ return [10,35];}
+for(var tries=0;tries<30000;tries++){
+ var x=(Math.random()*2-1)*11000,z=(Math.random()*2-1)*11000;if(Math.hypot(x,z)>11000)continue;
+ if(Math.random()>Math.pow(1-Math.hypot(x,z)/11000,.4)+.1)continue;
+ var q=VW(x,z);if(isWater(x,z)||inPark(q[0],q[1])||Math.hypot(x,z)<170||Math.hypot(x-60,z-130)<70)continue;
+ var hr=zoneH(q[0],q[1]),h=hr[0]+Math.pow(Math.random(),2.2)*(hr[1]-hr[0]),w=18+Math.random()*30,d=18+Math.random()*30;
+ var G=groups.filter(function(g){return h>=g.lo&&h<g.hi})[0];if(G.c>=2400)continue;
+ dm.position.set(x,STREET,z);dm.scale.set(w,h,d);dm.rotation.y=-.506;dm.updateMatrix();G.m.setMatrixAt(G.c,dm.matrix);
  var g2=.75+Math.random()*.25;col.setRGB(g2,g2*.98,g2*.94);G.m.setColorAt(G.c,col);G.c++;}
-groups.forEach(function(q){q.m.count=q.c;q.m.instanceMatrix.needsUpdate=true;if(q.m.instanceColor)q.m.instanceColor.needsUpdate=true;});
-/* street grid on the land, Central Park and Battery Park */
+groups.forEach(function(g){g.m.count=g.c;g.m.instanceMatrix.needsUpdate=true;if(g.m.instanceColor)g.m.instanceColor.needsUpdate=true;});
+/* street grid, Central Park and Battery Park */
 (function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.fillStyle='#7a776e';g.fillRect(0,0,128,128);g.fillStyle='#4f4d48';g.fillRect(0,0,128,10);g.fillRect(0,0,6,128);
- var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(700,700);tx.anisotropy=4;land.material.map=tx;land.material.color.set(0xffffff);land.material.needsUpdate=true;land.rotation.z=.5;})();
+ var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(700,700);tx.anisotropy=4;land.material.map=tx;land.material.color.set(0xffffff);land.material.needsUpdate=true;land.rotation.z=.506;})();
 var parkM=new T.MeshLambertMaterial({color:0x4f6b3a});
-var park=new T.Mesh(new T.PlaneGeometry(840,4200),parkM);park.rotation.x=-Math.PI/2;park.rotation.z=.5;park.position.set(3200,STREET-.5,-8700);scene.add(park);
-var bat=new T.Mesh(new T.PlaneGeometry(420,260),parkM);bat.rotation.x=-Math.PI/2;bat.position.set(250,STREET-.5,1250);scene.add(bat);
+function greenArea(v0,v1,w0,w1){var c=P((v0+v1)/2,(w0+w1)/2),m=new T.Mesh(new T.PlaneGeometry(w1-w0,v1-v0),parkM);m.rotation.order='YXZ';m.rotation.y=-.506;m.rotation.x=-Math.PI/2;m.position.set(c[0],STREET-.5,c[1]);scene.add(m);}
+greenArea(7300,11300,350,1150);greenArea(-1380,-1080,-350,500);
 /* clouds */
 var cloudTex=(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');for(var i=0;i<26;i++){var x=24+Math.random()*80,y=44+Math.random()*40,r=14+Math.random()*24,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}return new T.CanvasTexture(c);})();
-var clouds=[];for(i=0;i<18;i++){var cm=new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.8,depthWrite:false,fog:false});var spr=new T.Sprite(cm);var ca=Math.random()*Math.PI*2,cr=6000+Math.random()*7000;spr.position.set(Math.cos(ca)*cr,900+Math.random()*1800,Math.sin(ca)*cr);var cs=2200+Math.random()*2600;spr.scale.set(cs,cs*.45,1);scene.add(spr);clouds.push(cm);}
+var clouds=[];for(var ci=0;ci<18;ci++){var cm=new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.8,depthWrite:false,fog:false});var spr=new T.Sprite(cm);var ca=Math.random()*Math.PI*2,cr=6000+Math.random()*7000;spr.position.set(Math.cos(ca)*cr,900+Math.random()*1800,Math.sin(ca)*cr);var cs=2200+Math.random()*2600;spr.scale.set(cs,cs*.45,1);scene.add(spr);clouds.push(cm);}
 
-/* landmarks */
-var lmMat=new T.MeshLambertMaterial({color:0xcfcac0});
-function box(w,h,d,x,y,z,m){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m||lmMat);o.position.set(x,y+h/2,z);scene.add(o);return o;}
-/* South Tower, close to the south-east */
+/* landmarks, placed by real direction and distance from the North Tower */
 var stMat=new T.MeshPhongMaterial({color:0xb9bec4,shininess:40,specular:0x888888});
-box(63,417,63,40,STREET,120,stMat);
-var stripes=new T.Mesh(new T.PlaneGeometry(63,417),new T.MeshBasicMaterial({color:0x8a9096,transparent:true,opacity:.25}));
-/* Empire State Building, about 4.4 km north-north-east */
-var ex=1500,ez=-4300;box(130,90,60,ex,STREET,ez);box(80,180,45,ex,STREET+90,ez);box(50,100,35,ex,STREET+270,ez);box(20,40,20,ex,STREET+370,ez);box(4,60,4,ex,STREET+410,ez);
-/* Chrysler Building */
-var cx=2050,cz=-5000;box(70,160,70,cx,STREET,cz);box(46,80,46,cx,STREET+160,cz);var crown=new T.Mesh(new T.ConeGeometry(22,60,8),new T.MeshPhongMaterial({color:0xd8dde2,shininess:90}));crown.position.set(cx,STREET+270,cz);scene.add(crown);box(2,40,2,cx,STREET+300,cz);
-/* Woolworth Building and Brooklyn Bridge */
-box(45,190,45,700,STREET,-650);box(22,55,22,700,STREET+190,-650);
-var bb=new T.Mesh(new T.BoxGeometry(600,8,22),lmMat);bb.position.set(1450,STREET+40,700);bb.rotation.y=-.35;scene.add(bb);
-box(18,85,26,1300,STREET,750);box(18,85,26,1600,STREET,640);
-(function(){var pts=[];[[1300,750],[1600,640]].forEach(function(tp,i){for(var c=-1;c<=1;c+=2){var tx=tp[0],tz=tp[1]+c*9;pts.push(tx,STREET+85,tz, i?1850:1050,STREET+40,(i?560:840)+c*9);}});pts.push(1300,STREET+85,741,1450,STREET+44,695,1450,STREET+44,695,1600,STREET+85,631,1300,STREET+85,759,1450,STREET+44,713,1450,STREET+44,713,1600,STREET+85,649);
- var lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));scene.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x9c968a})));})();
-/* Statue of Liberty, about 3.5 km to the south-west in the harbor */
-var lib=new T.MeshLambertMaterial({color:0x8fb9a8});
-box(90,30,90,-1400,STREET,3300,new T.MeshLambertMaterial({color:0x8a8478}));box(40,47,40,-1400,STREET+30,3300,new T.MeshLambertMaterial({color:0xa49e90}));
-var fig=new T.Mesh(new T.CylinderGeometry(6,11,46,8),lib);fig.position.set(-1400,STREET+77+23,3300);scene.add(fig);
-box(3,20,3,-1393,STREET+123,3300,lib);
-/* Ellis Island and New Jersey shore */
-box(260,6,140,-1700,STREET,2300,new T.MeshLambertMaterial({color:0x7d7a6e}));
+var st=new T.Mesh(new T.BoxGeometry(63,417,63),stMat);st.position.set(40,STREET+208.5,120);scene.add(st); /* South Tower */
+var E1=P(4300,700),ex=E1[0],ez=E1[1]; /* Empire State Building, about 4.4 km north-north-east */
+lbox(130,90,60,ex,STREET,ez);lbox(80,180,45,ex,STREET+90,ez);lbox(50,100,35,ex,STREET+270,ez);lbox(20,40,20,ex,STREET+370,ez);lbox(4,60,4,ex,STREET+410,ez);
+var C1=P(5300,1250),cx=C1[0],cz=C1[1]; /* Chrysler Building */
+lbox(70,160,70,cx,STREET,cz);lbox(46,80,46,cx,STREET+160,cz);var crown=new T.Mesh(new T.ConeGeometry(22,60,8),new T.MeshPhongMaterial({color:0xd8dde2,shininess:90}));crown.position.set(cx,STREET+270,cz);scene.add(crown);lbox(2,40,2,cx,STREET+300,cz);
+var W1=P(650,350); /* Woolworth Building */
+lbox(45,190,45,W1[0],STREET,W1[1]);lbox(22,55,22,W1[0],STREET+190,W1[1]);
+/* Brooklyn Bridge across the East River */
+var B1=P(250,1550),B2=P(-50,2050),BM=P(100,1800);
+lbox(18,85,26,B1[0],STREET,B1[1]);lbox(18,85,26,B2[0],STREET,B2[1]);
+(function(){var A=P(380,1300),Z=P(-180,2300),L=[];[[A,B1],[B1,BM],[BM,B2],[B2,Z]].forEach(function(s,i){var y0=(i===0||i===2)?STREET+38:STREET+85,y1=(i===1||i===3)?STREET+38:STREET+85;L.push(s[0][0],y0,s[0][1],s[1][0],y1,s[1][1]);});
+ var lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(L,3));scene.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x9c968a})));
+ var deck=new T.Mesh(new T.BoxGeometry(22,6,Math.hypot(Z[0]-A[0],Z[1]-A[1])),lmMat);deck.position.set((A[0]+Z[0])/2,STREET+36,(A[1]+Z[1])/2);deck.rotation.y=Math.atan2(Z[0]-A[0],Z[1]-A[1]);scene.add(deck);})();
+/* Statue of Liberty, about 3.3 km to the south-south-west in the harbor */
+var LX=-1500,LZ=2940,lib=new T.MeshLambertMaterial({color:0x8fb9a8});
+lbox(90,30,90,LX,STREET,LZ,new T.MeshLambertMaterial({color:0x8a8478}));lbox(40,47,40,LX,STREET+30,LZ,new T.MeshLambertMaterial({color:0xa49e90}));
+var fig=new T.Mesh(new T.CylinderGeometry(6,11,46,8),lib);fig.position.set(LX,STREET+100,LZ);scene.add(fig);lbox(3,20,3,LX+7,STREET+123,LZ,lib);
+var EI=P(-2100,-2300);lbox(260,6,140,EI[0],STREET,EI[1],new T.MeshLambertMaterial({color:0x7d7a6e})); /* Ellis Island */
 
 /* the restaurant room: tiered dining room, wide windows between column casings, brass rails and banquettes */
 var R=31.5,HROOM=3.4,TIER=.45,LOW=3.6,EYE=TIER+1.45;
@@ -187,7 +194,7 @@ posts.count=pn;scene.add(posts);
 var tGeo=new T.CylinderGeometry(.62,.62,.76,16);tGeo.translate(0,.38,0);var tMat=new T.MeshLambertMaterial({color:0xf6f2ea});
 var chGeo=new T.BoxGeometry(.44,.84,.44);chGeo.translate(0,.42,0);var chMat=new T.MeshLambertMaterial({color:0x8a4a2a});
 var tables=new T.InstancedMesh(tGeo,tMat,300),chairs=new T.InstancedMesh(chGeo,chMat,600),tn=0,cn=0;
-var PERIOD={'1976':{carpet:0x6a3a2c,tier:0x5c3226,col:0xf1ece2,leather:0x6e3f28,chair:0x8a4a2a,ceil:0xf2ede4},'1996':{carpet:0x2f3a44,tier:0x283039,col:0x3b2a22,leather:0xc9735a,chair:0xc8643c,ceil:0xe6e8ee}};
+var PERIOD={'1976':{carpet:0x6a3a2c,tier:0x5c3226,col:0xf1ece2,leather:0x6e3f28,chair:0x8a4a2a,ceil:0xf2ede4},'1996':{carpet:0x2f3a44,tier:0x283039,col:0xc9c5bd,leather:0xc9735a,chair:0xc8643c,ceil:0xe6e8ee}};
 var tierMesh=scene.children.filter(function(o){return o.geometry&&o.geometry.parameters&&o.geometry.parameters.height===TIER})[0];
 function interiorMats(){return [carpet,colM,leather,chMat,ceil.material,tMat,shadeM,sill,head,brass].concat(tierMesh?[tierMesh.material]:[]);}
 function setPeriod(y){var P=PERIOD[y];carpet.color.set(P.carpet);if(tierMesh)tierMesh.material.color.set(P.tier);colM.color.set(P.col);leather.color.set(P.leather);chMat.color.set(P.chair);ceil.material.color.set(P.ceil);setTime(+document.getElementById('time').value);
@@ -236,7 +243,8 @@ function setTime(h){
  document.getElementById('clock').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
 
 /* labels */
-var LM=[{n:'South Tower',p:[40,-10,120]},{n:'Empire State Building',p:[ex,STREET+470,ez]},{n:'Statue of Liberty',p:[-1400,STREET+140,3300]},{n:'Hudson River',p:[-1200,STREET,-1500]},{n:'New Jersey',p:[-3500,STREET+60,-500]},{n:'Brooklyn',p:[3500,STREET+40,800]},{n:'Brooklyn Bridge',p:[1450,STREET+90,700]},{n:'Woolworth Building',p:[700,STREET+260,-650]},{n:'Chrysler Building',p:[cx,STREET+330,cz]},{n:'Central Park',p:[3200,STREET+20,-8700]}];
+var H1=P(1500,-1300),NJ=P(0,-3500),BK=P(0,3300),CP=P(9300,750);
+var LM=[{n:'South Tower',p:[40,-10,120]},{n:'Empire State Building',p:[ex,STREET+470,ez]},{n:'Chrysler Building',p:[cx,STREET+330,cz]},{n:'Woolworth Building',p:[W1[0],STREET+260,W1[1]]},{n:'Statue of Liberty',p:[LX,STREET+140,LZ]},{n:'Hudson River',p:[H1[0],STREET,H1[1]]},{n:'New Jersey',p:[NJ[0],STREET+60,NJ[1]]},{n:'Brooklyn',p:[BK[0],STREET+40,BK[1]]},{n:'Brooklyn Bridge',p:[BM[0],STREET+95,BM[1]]},{n:'Central Park',p:[CP[0],STREET+20,CP[1]]}];
 var lab=document.getElementById('labels');LM.forEach(function(l){l.el=document.createElement('div');l.el.className='v-label';l.el.textContent=l.n;lab.appendChild(l.el);l.v=new T.Vector3(l.p[0],l.p[1],l.p[2]);});
 var DIRS=[['NORTH','Midtown Manhattan and the Empire State Building'],['NORTH-EAST','Lower Manhattan and the East River'],['EAST','Brooklyn and the Brooklyn Bridge'],['SOUTH-EAST','The South Tower'],['SOUTH','New York Harbor'],['SOUTH-WEST','The Statue of Liberty and Ellis Island'],['WEST','The Hudson River and New Jersey'],['NORTH-WEST','The Hudson River, looking upriver']];
 var tmp=new T.Vector3();
@@ -245,12 +253,23 @@ function updLabels(){var w=viewer.clientWidth,h=viewer.clientHeight;LM.forEach(f
 
 /* look around */
 var yaw=0,pitch=-.08,down=false,lx0=0,ly0=0,hint=document.getElementById('hint');
-viewer.addEventListener('pointerdown',function(e){if(e.target.closest('.v-bottom'))return;down=true;lx0=e.clientX;ly0=e.clientY;viewer.classList.add('drag');hint.style.opacity=0;viewer.setPointerCapture(e.pointerId);});
+viewer.addEventListener('pointerdown',function(e){if(e.target.closest('.v-bottom')||e.target.closest('.v-pad'))return;down=true;lx0=e.clientX;ly0=e.clientY;viewer.classList.add('drag');hint.style.opacity=0;viewer.setPointerCapture(e.pointerId);});
 viewer.addEventListener('pointermove',function(e){if(!down)return;var f=camera.fov/H*Math.PI/180;yaw+=(e.clientX-lx0)*f;pitch+=(e.clientY-ly0)*f;pitch=Math.max(-1.2,Math.min(1.2,pitch));lx0=e.clientX;ly0=e.clientY;});
 function up(){down=false;viewer.classList.remove('drag');}
 viewer.addEventListener('pointerup',up);viewer.addEventListener('pointercancel',up);
 viewer.addEventListener('wheel',function(e){e.preventDefault();camera.fov=Math.max(25,Math.min(80,camera.fov+e.deltaY*.03));camera.updateProjectionMatrix();},{passive:false});
-document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')yaw+=.08;if(e.key==='ArrowRight')yaw-=.08;});
+var mv={f:0,s:0};
+function keyMv(e,on){var k=e.key.toLowerCase(),v=on?1:0,used=true;if(k==='arrowup'||k==='w')mv.f=v;else if(k==='arrowdown'||k==='s')mv.f=-v;else if(k==='a')mv.s=-v;else if(k==='d')mv.s=v;else if(k==='arrowleft'){if(on)yaw+=.08;}else if(k==='arrowright'){if(on)yaw-=.08;}else used=false;
+ if(used&&viewer.getBoundingClientRect().top<innerHeight&&viewer.getBoundingClientRect().bottom>0){e.preventDefault();hint.style.opacity=0;}}
+document.addEventListener('keydown',function(e){keyMv(e,true);});document.addEventListener('keyup',function(e){keyMv(e,false);});
+[].forEach.call(document.querySelectorAll('[data-mv]'),function(b){var d=b.dataset.mv;function on(e){e.preventDefault();hint.style.opacity=0;if(d==='f')mv.f=1;if(d==='b')mv.f=-1;if(d==='l')mv.s=-1;if(d==='r')mv.s=1;}function off(){if(d==='f'||d==='b')mv.f=0;else mv.s=0;}
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
+function walk(dt){if(!mv.f&&!mv.s)return;var sp=2.4*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ var x=camera.position.x+(fx*mv.f+rx*mv.s)*sp,z=camera.position.z+(fz*mv.f+rz*mv.s)*sp,lim=R-.9,core=R-10.6;
+ x=Math.max(-lim,Math.min(lim,x));z=Math.max(-lim,Math.min(lim,z));
+ if(Math.abs(x)<core&&Math.abs(z)<core){if(core-Math.abs(x)<core-Math.abs(z))x=Math.sign(x||1)*core;else z=Math.sign(z||1)*core;}
+ camera.position.x=x;camera.position.z=z;goBtns.forEach(function(b){b.classList.remove('on')});}
+function eyeH(){var x=camera.position.x,z=camera.position.z,up=Math.abs(x)<E&&Math.abs(z)<E,target=up?EYE:1.45;camera.position.y+=(target-camera.position.y)*.15;}
 
 var goBtns=[].slice.call(document.querySelectorAll('[data-vp]'));function go(i){var v=VP[i];camera.position.set(v[0],EYE,v[1]);yaw=v[2];pitch=-.08;goBtns.forEach(function(b,j){b.classList.toggle('on',j===i)});hint.style.opacity=0;}
 goBtns.forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.vp);});});
@@ -265,8 +284,8 @@ window.addEventListener('resize',resize);
 var last=performance.now();
 (function loop(now){requestAnimationFrame(loop);var dt=Math.min((now-last)/1000,.1);last=now;
  if(playing){var v=+slider.value+dt*0.9;if(v>=24){v=24;playing=false;play.textContent='▶ Play the day';}slider.value=v;setTime(v);}
- if(!down&&!playing&&hint.style.opacity!=='0')yaw+=dt*.02;
- camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);updLabels();})(last);
+ if(!down&&!playing&&!mv.f&&!mv.s&&hint.style.opacity!=='0')yaw+=dt*.02;
+ walk(dt);eyeH();camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);updLabels();})(last);
 })();
 </script>
 </body></html>
