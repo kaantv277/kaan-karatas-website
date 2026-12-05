@@ -49,12 +49,13 @@
   </div>
 </div>
 
+<section class="content-section"><p class="eyebrow">SEE THE REAL VIEW</p><div class="prose"><p>For a real 360° photograph taken from the World Trade Center before 2001, see Mark Fink's panorama on 360Cities. <a class="arrow-link" href="https://www.360cities.net/image/world-trade-center-twin-towers-50-3-in-new-york-city-by-mark-fink?set=1067" target="_blank" rel="noopener noreferrer">World Trade Center Twin Towers 360° panorama, by Mark Fink (360Cities) ↗</a></p><p class="tl-sources">The panorama belongs to its photographer and opens on 360Cities.</p></div></section>
 <section class="content-section"><p class="eyebrow">ABOUT THE RESTAURANT</p><div class="prose">
 <p><strong>Windows on the World</strong> opened in April 1976 on the 106th and 107th floors of the North Tower (1 World Trade Center), more than 400 meters above the street. It was one of the most famous restaurants in New York, and in 2000 it was reported to be the highest-grossing restaurant in the United States. Diners could see Midtown Manhattan, the Hudson River, New Jersey and, on clear days, far beyond.</p>
 <p>The restaurant closed after the bombing of February 1993 and reopened in 1996 after a renovation. On the morning of September 11, 2001, its workers were preparing for the day and a breakfast conference was underway. No one on those floors survived. Their names are on the North Pool of the 9/11 Memorial.</p>
 </div></section>
 <section class="content-section"><p class="eyebrow">A NOTE ON THIS RECONSTRUCTION</p><div class="prose tl-sources">
-<p>This is an artistic reconstruction, not a photograph. The room, the city and the landmarks are simplified and not to scale; the directions of the main landmarks follow the real geography. The tower's narrow windows between closely spaced steel columns are shown as they were. Built with three.js. <a class="arrow-link" href="../timeline/">Back to the timeline ↗</a></p>
+<p>This is an artistic reconstruction, not a photograph. The room, the city and the landmarks are simplified and not to scale; the directions of the main landmarks follow the real geography. The room follows photographs of the restaurant: tiered seating with brass rails and banquettes, white tablecloths, and wide windows between column casings. Built with three.js. <a class="arrow-link" href="../timeline/">Back to the timeline ↗</a></p>
 </div></section>
 </main>
 <footer class="site-footer"><a class="wordmark" href="../">KK<span>.</span></a><p>Independent Researcher · Istanbul</p><p>© <span class="year">2026</span> Kaan Karataş</p></footer>
@@ -69,7 +70,7 @@ var renderer;
 try{renderer=new T.WebGLRenderer({antialias:true});}catch(e){viewer.innerHTML='<p class="v-fallback">Your browser does not support WebGL, which this view needs.</p>';return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(W,H);viewer.insertBefore(renderer.domElement,viewer.firstChild);
 var scene=new T.Scene();
-var camera=new T.PerspectiveCamera(60,W/H,0.1,30000);camera.position.set(0,1.65,-26.9);camera.rotation.order='YXZ';
+var camera=new T.PerspectiveCamera(60,W/H,0.1,30000);camera.position.set(0,1.9,-24.7);camera.rotation.order='YXZ';
 var STREET=-410;
 scene.fog=new T.Fog(0xbfd3e6,1500,14000);
 
@@ -134,31 +135,48 @@ box(3,20,3,-1393,STREET+123,3300,lib);
 /* Ellis Island and New Jersey shore */
 box(260,6,140,-1700,STREET,2300,new T.MeshLambertMaterial({color:0x7d7a6e}));
 
-/* the restaurant room */
-var R=31.5,HROOM=3.2;
-var floorM=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.MeshLambertMaterial({color:0x5a2c2a}));floorM.rotation.x=-Math.PI/2;scene.add(floorM);
-var ceil=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.MeshLambertMaterial({color:0xe9dfcf}));ceil.rotation.x=Math.PI/2;ceil.position.y=HROOM;scene.add(ceil);
-/* columns: narrow windows between closely spaced steel columns */
-var cGeo=new T.BoxGeometry(.5,HROOM,.3),cMat=new T.MeshLambertMaterial({color:0xb8b4ac}),per=Math.floor(2*R/1.02),cols=new T.InstancedMesh(cGeo,cMat,per*4),k=0;
-for(var s=0;s<4;s++)for(var j=0;j<per;j++){var t=-R+.51+j*1.02,px,pz;if(s===0){px=t;pz=-R}else if(s===1){px=R;pz=t}else if(s===2){px=t;pz=R}else{px=-R;pz=t}
- dm.position.set(px,HROOM/2,pz);dm.scale.set(1,1,1);dm.rotation.y=(s%2)?Math.PI/2:0;dm.updateMatrix();cols.setMatrixAt(k++,dm.matrix);}
-scene.add(cols);
-var sill=new T.MeshLambertMaterial({color:0x8d8578});
-[[0,-R,2*R,.5],[R,0,.5,2*R],[0,R,2*R,.5],[-R,0,.5,2*R]].forEach(function(q){box(q[2],.5,q[3],q[0],0,q[1],sill);var top=box(q[2],.6,q[3],q[0],HROOM-.6,q[1],sill);});
-box(2*R-16,HROOM,2*R-16,0,0,0,new T.MeshLambertMaterial({color:0x6b4a36}));
-/* tables with white cloths and chairs, terraced toward the windows */
-var tGeo=new T.CylinderGeometry(.6,.6,.76,14);tGeo.translate(0,.38,0);var tMat=new T.MeshLambertMaterial({color:0xf4f1ea,emissive:0x000000});
-var chGeo=new T.BoxGeometry(.42,.82,.42);chGeo.translate(0,.41,0);var chMat=new T.MeshLambertMaterial({color:0x4a2a22});
-var tables=new T.InstancedMesh(tGeo,tMat,700),chairs=new T.InstancedMesh(chGeo,chMat,1400),tn=0,cn=0;
-var VP=[[0,-R+4.6,0],[R-4.6,0,-Math.PI/2],[0,R-4.6,Math.PI],[-R+4.6,0,Math.PI/2]];
-for(var ring=0;ring<2;ring++){var off=R-2.4-ring*3.4;for(s=0;s<4;s++)for(var u=-off+2;u<off-1;u+=3.1){var tx,tz;if(s===0){tx=u;tz=-off}else if(s===1){tx=off;tz=u}else if(s===2){tx=u;tz=off}else{tx=-off;tz=u}
- if(VP.some(function(v){return Math.hypot(tx-v[0],tz-v[1])<2.7}))continue;if(tn>=700)break;
- dm.position.set(tx,0,tz);dm.rotation.set(0,0,0);dm.scale.set(1,1,1);dm.updateMatrix();tables.setMatrixAt(tn++,dm.matrix);
- [[.95,0],[-.95,0]].forEach(function(c){if(cn>=1400)return;var a2=(s%2)?[0,c[0]]:[c[0],0];dm.position.set(tx+a2[0],0,tz+a2[1]);dm.updateMatrix();chairs.setMatrixAt(cn++,dm.matrix);});}}
+/* the restaurant room: tiered dining room, wide windows between column casings, brass rails and banquettes */
+var R=31.5,HROOM=3.4,TIER=.45,LOW=3.6,EYE=TIER+1.45;
+var carpet=new T.MeshLambertMaterial({color:0x6a3a2c});
+var floorM=new T.Mesh(new T.PlaneGeometry(2*R,2*R),carpet);floorM.rotation.x=-Math.PI/2;scene.add(floorM);
+box(2*R-2*LOW,TIER,2*R-2*LOW,0,0,0,new T.MeshLambertMaterial({color:0x5c3226}));
+var ceil=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.MeshLambertMaterial({color:0xf2ede4}));ceil.rotation.x=Math.PI/2;ceil.position.y=HROOM;scene.add(ceil);
+box(2*R-20,HROOM,2*R-20,0,0,0,new T.MeshLambertMaterial({color:0x7a5a40}));
+/* window wall: column casings about every 3 m with wide glass between */
+var colM=new T.MeshLambertMaterial({color:0xf1ece2}),per=Math.floor(2*R/3),cols=new T.InstancedMesh(new T.CylinderGeometry(.34,.34,HROOM,16),colM,per*4),k=0;
+for(var s=0;s<4;s++)for(var j=0;j<=per;j++){if(k>=per*4)break;var t0=-R+j*(2*R/per),px,pz;if(s===0){px=t0;pz=-R}else if(s===1){px=R;pz=t0}else if(s===2){px=t0;pz=R}else{px=-R;pz=t0}
+ dm.position.set(px,HROOM/2,pz);dm.rotation.set(0,0,0);dm.scale.set(1,1,1);dm.updateMatrix();cols.setMatrixAt(k++,dm.matrix);}
+cols.count=k;scene.add(cols);
+var sill=new T.MeshLambertMaterial({color:0x3b302a}),head=new T.MeshLambertMaterial({color:0xe7e1d6});
+[[0,-R,2*R,.6],[R,0,.6,2*R],[0,R,2*R,.6],[-R,0,.6,2*R]].forEach(function(q){box(q[2],.32,q[3],q[0],0,q[1],sill);box(q[2],.45,q[3],q[0],HROOM-.45,q[1],head);});
+/* brass rail and banquettes along the edge of the upper tier */
+var brass=new T.MeshPhongMaterial({color:0xc9a24a,shininess:80,specular:0xffe6a0}),leather=new T.MeshLambertMaterial({color:0x6e3f28});
+var E=R-LOW;
+[[0,-E,2*E,.12,0],[E,0,.12,2*E,1],[0,E,2*E,.12,0],[-E,0,.12,2*E,1]].forEach(function(q){
+ var lw=q[4]?.5:2*E,ld=q[4]?2*E:.5,ox=q[4]?(q[0]>0?-.3:.3):0,oz=q[4]?0:(q[1]>0?-.3:.3);
+ box(lw,.62,ld,q[0]+ox,TIER,q[1]+oz,leather);
+ box(q[4]?.04:2*E,.04,q[4]?2*E:.04,q[0],TIER+.95,q[1],brass);
+});
+var postG=new T.CylinderGeometry(.03,.03,.95,6),posts=new T.InstancedMesh(postG,brass,400),pn=0;
+for(var pp=-E;pp<=E&&pn<396;pp+=2){[[pp,-E],[E,pp],[pp,E],[-E,pp]].forEach(function(c){dm.position.set(c[0],TIER+.48,c[1]);dm.rotation.set(0,0,0);dm.updateMatrix();posts.setMatrixAt(pn++,dm.matrix);});}
+posts.count=pn;scene.add(posts);
+/* tables with white cloths: one row by the windows, one row on the upper tier */
+var tGeo=new T.CylinderGeometry(.62,.62,.76,16);tGeo.translate(0,.38,0);var tMat=new T.MeshLambertMaterial({color:0xf6f2ea});
+var chGeo=new T.BoxGeometry(.44,.84,.44);chGeo.translate(0,.42,0);var chMat=new T.MeshLambertMaterial({color:0x8a4a2a});
+var tables=new T.InstancedMesh(tGeo,tMat,300),chairs=new T.InstancedMesh(chGeo,chMat,600),tn=0,cn=0;
+var VP=[[0,-R+6.8,0],[R-6.8,0,-Math.PI/2],[0,R-6.8,Math.PI],[-R+6.8,0,Math.PI/2]];
+[[R-1.8,0],[R-5.4,TIER]].forEach(function(rw){var off=rw[0],y=rw[1];for(var s=0;s<4;s++)for(var u=-off+2.2;u<off-1.5;u+=3){var tx,tz;if(s===0){tx=u;tz=-off}else if(s===1){tx=off;tz=u}else if(s===2){tx=u;tz=off}else{tx=-off;tz=u}
+ if(y>0&&VP.some(function(v){return Math.hypot(tx-v[0],tz-v[1])<2}))continue;if(tn>=300)return;
+ dm.position.set(tx,y,tz);dm.rotation.set(0,0,0);dm.scale.set(1,1,1);dm.updateMatrix();tables.setMatrixAt(tn++,dm.matrix);
+ [[.95,0],[-.95,0]].forEach(function(c){if(cn>=600)return;var a2=(s%2)?[0,c[0]]:[c[0],0];dm.position.set(tx+a2[0],y,tz+a2[1]);dm.updateMatrix();chairs.setMatrixAt(cn++,dm.matrix);});}});
 tables.count=tn;chairs.count=cn;scene.add(tables);scene.add(chairs);
-/* ceiling lights */
-var lampMat=new T.MeshBasicMaterial({color:0xffe2b0});var lamps=new T.InstancedMesh(new T.CircleGeometry(.22,10),lampMat,400),ln=0;
-for(var lx=-R+2;lx<R-1;lx+=4)for(var lz=-R+2;lz<R-1;lz+=4){if(Math.abs(lx)<R-8&&Math.abs(lz)<R-8)continue;if(ln>=400)break;dm.position.set(lx,HROOM-.01,lz);dm.rotation.set(Math.PI/2,0,0);dm.scale.set(.7,.7,.7);dm.updateMatrix();lamps.setMatrixAt(ln++,dm.matrix);}
+/* 1970s pendant lamps over the window tables, and ceiling lights */
+var lampMat=new T.MeshBasicMaterial({color:0xffe2b0});
+var shadeG=new T.ConeGeometry(.5,.32,18,1,true),shadeM=new T.MeshLambertMaterial({color:0xefe9de,side:T.DoubleSide}),shades=new T.InstancedMesh(shadeG,shadeM,200),bulbs=new T.InstancedMesh(new T.SphereGeometry(.12,8,6),lampMat,200),sn=0;
+for(var q=-R+3;q<R-2&&sn<196;q+=6){[[q,-R+1.8],[R-1.8,q],[q,R-1.8],[-R+1.8,q]].forEach(function(c){dm.position.set(c[0],HROOM-.95,c[1]);dm.rotation.set(0,0,0);dm.updateMatrix();shades.setMatrixAt(sn,dm.matrix);dm.position.y=HROOM-1.05;dm.updateMatrix();bulbs.setMatrixAt(sn++,dm.matrix);});}
+shades.count=sn;bulbs.count=sn;scene.add(shades);scene.add(bulbs);
+var lamps=new T.InstancedMesh(new T.CircleGeometry(.22,10),lampMat,400),ln=0;
+for(var lx=-R+2;lx<R-1;lx+=4)for(var lz=-R+2;lz<R-1;lz+=4){if(Math.abs(lx)<R-9&&Math.abs(lz)<R-9)continue;if(ln>=400)break;dm.position.set(lx,HROOM-.01,lz);dm.rotation.set(Math.PI/2,0,0);dm.scale.set(.7,.7,.7);dm.updateMatrix();lamps.setMatrixAt(ln++,dm.matrix);}
 lamps.count=ln;scene.add(lamps);
 
 /* time of day */
@@ -204,7 +222,7 @@ viewer.addEventListener('pointerup',up);viewer.addEventListener('pointercancel',
 viewer.addEventListener('wheel',function(e){e.preventDefault();camera.fov=Math.max(25,Math.min(80,camera.fov+e.deltaY*.03));camera.updateProjectionMatrix();},{passive:false});
 document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')yaw+=.08;if(e.key==='ArrowRight')yaw-=.08;});
 
-var goBtns=[].slice.call(document.querySelectorAll('[data-vp]'));function go(i){var v=VP[i];camera.position.set(v[0],1.65,v[1]);yaw=v[2];pitch=-.08;goBtns.forEach(function(b,j){b.classList.toggle('on',j===i)});hint.style.opacity=0;}
+var goBtns=[].slice.call(document.querySelectorAll('[data-vp]'));function go(i){var v=VP[i];camera.position.set(v[0],EYE,v[1]);yaw=v[2];pitch=-.08;goBtns.forEach(function(b,j){b.classList.toggle('on',j===i)});hint.style.opacity=0;}
 goBtns.forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.vp);});});goBtns[0].classList.add('on');
 var slider=document.getElementById('time'),play=document.getElementById('play'),playing=false;
 slider.addEventListener('input',function(){setTime(+slider.value);});
