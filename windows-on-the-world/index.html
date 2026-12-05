@@ -264,7 +264,7 @@ posts.count=pn;scene.add(posts);
 var clothM=std({color:0xf3efe6,map:clothTex,roughness:.88,metalness:0,envMapIntensity:.15});
 var topG=new T.CylinderGeometry(.66,.66,.035,48);topG.translate(0,.76,0);
 var skirtG=new T.CylinderGeometry(.66,.72,.72,96,6,true);(function(){var p=skirtG.attributes.position,v=new T.Vector3(),ph=[rnd(0,6),rnd(0,6)];
- for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=(v.y+.36)/.72,a=Math.atan2(v.z,v.x),r=Math.hypot(v.x,v.z),f=Math.pow(1-t,1.4);
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=Math.min(1,Math.max(0,(v.y+.36)/.72)),a=Math.atan2(v.z,v.x),r=Math.hypot(v.x,v.z),f=Math.pow(1-t,1.4);
   r+=f*(.035*Math.sin(11*a+ph[0])+.015*Math.sin(23*a+ph[1]));p.setXYZ(i,Math.cos(a)*r,v.y,Math.sin(a)*r);}
  skirtG.translate(0,.36+.04,0);skirtG.computeVertexNormals();})();
 var plateM=new T.MeshStandardMaterial({color:0xfbfaf6,roughness:.18,metalness:0,envMap:envDay,envMapIntensity:.8});
@@ -282,7 +282,7 @@ var chFrm=mergeG([bx(.035,.44,.035,-.19,.22,-.18),bx(.035,.44,.035,.19,.22,-.18)
 var chMat=std({color:0x8a4a2a,map:leatherTex,roughness:.75,metalness:0,envMapIntensity:.25});
 var frameM=std({color:0x3a2416,map:rep(woodTex,1,1),roughness:.45,metalness:0,envMapIntensity:.5});
 var TB=[],CH=[];
-var PERIOD={'1976':{carpet:0x6a3a2c,tier:0x5c3226,col:0xf1ece2,leather:0x6e3f28,chair:0x8a4a2a,ceil:0xf2ede4},'1996':{carpet:0x2f3a44,tier:0x283039,col:0xc9c5bd,leather:0xc9735a,chair:0xc8643c,ceil:0xe6e8ee}};
+var PERIOD={'1976':{carpet:0x6a3a2c,tier:0x5c3226,col:0xf1ece2,leather:0x6e3f28,chair:0x8a4a2a,ceil:0xf2ede4,riser:0x5a3a26},'1996':{carpet:0x3b4039,tier:0x3b4039,col:0xc9c5bd,leather:0xd9b9a6,chair:0x7a1f24,ceil:0xf0c38c,riser:0xb98457}},PER='1976';
 var VP=[[1,-R+3.2,0],[R-3.2,1,-Math.PI/2],[1,R-3.2,Math.PI],[-R+3.2,1,Math.PI/2]];
 [[R-1.8,0],[R-5.4,TIER]].forEach(function(rw){var off=rw[0],y=rw[1];for(var s=0;s<4;s++)for(var u=-off+2.2;u<off-1.5;u+=3){var tx,tz;if(s===0){tx=u;tz=-off}else if(s===1){tx=off;tz=u}else if(s===2){tx=u;tz=off}else{tx=-off;tz=u}
  if(VP.some(function(v){return Math.hypot(tx-v[0],tz-v[1])<(y>0?2:2.2)}))continue;if(TB.length>=300)return;
@@ -327,18 +327,42 @@ var poolG=new T.PlaneGeometry(1.8,1.8);poolG.rotateX(Math.PI/2);var pools=new T.
 for(var i2=0;i2<ln;i2++){lamps.getMatrixAt(i2,dm.matrix);dm.matrix.decompose(dm.position,dm.quaternion,dm.scale);dm.position.y=HROOM-.02;dm.rotation.set(0,0,0);dm.scale.set(1,1,1);dm.updateMatrix();pools.setMatrixAt(pl++,dm.matrix);}
 pools.count=pl;scene.add(pools);
 
+var waveMats=[];
+/* 1996 redesign (Hugh Hardy): coffered ceiling with warm cove light, honey wood tier walls with a dark wave line,
+   light channel-tufted banquettes, burgundy chairs, gold-rimmed service plates and flower arrangements */
+var only96=new T.Group(),only76=new T.Group();scene.add(only96);scene.add(only76);
+var beamM=std({color:0x3a2a1e,map:rep(woodTex,8,1),roughness:.5,metalness:0,envMapIntensity:.4});
+for(var bq=-R+4;bq<R-1;bq+=4){[0,1].forEach(function(o){var m=new T.Mesh(new T.BoxGeometry(o?.32:2*R,.3,o?2*R:.32),beamM);m.position.set(o?bq:0,HROOM-.15,o?0:bq);m.castShadow=m.receiveShadow=true;only96.add(m);});}
+var waveTex=ctex(1024,256,function(g,w,h){g.fillStyle='#f1e6d6';g.fillRect(0,0,w,h);
+ for(var i=0;i<160;i++){var y=rnd(0,h),a=rnd(.03,.1),ph=rnd(0,6);g.strokeStyle='rgba(120,70,30,'+a+')';g.lineWidth=rnd(.6,2);g.beginPath();for(var x=0;x<=w;x+=8){var yy=y+Math.sin(x/rnd(90,140)+ph)*2;x?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();}
+ g.strokeStyle='rgba(40,22,12,.85)';g.lineWidth=5;g.beginPath();for(var x2=0;x2<=w;x2+=4){var y2=h*.62+Math.sin(x2/w*Math.PI*4)*h*.12;x2?g.lineTo(x2,y2):g.moveTo(x2,y2);}g.stroke();
+ g.fillStyle='rgba(60,35,18,.5)';for(var p2=0;p2<w;p2+=256)g.fillRect(p2,0,2,h);});
+var waveM=std({color:0xc48d5c,map:waveTex,roughness:.45,metalness:0,envMapIntensity:.5});
+[[0,-1],[1,0],[0,1],[-1,0]].forEach(function(d){var L=2*E+.2,m=new T.Mesh(new T.BoxGeometry(d[0]?.07:L,TIER+.9,d[0]?L:.07),waveM);
+ m.position.set(d[0]*(E+.04),(TIER+.9)/2,d[1]*(E+.04));var t=m.material.map.clone();t.needsUpdate=true;t.repeat.set(L/5,1);m.material=waveM.clone();m.material.map=t;m.material.emissiveMap=t;waveMats.push(m.material);
+ m.castShadow=m.receiveShadow=true;only96.add(m);});
+/* service plates: white china with a gold rim in 1996 */
+var plate96=ctex(256,256,function(g){g.fillStyle='#fbfaf6';g.fillRect(0,0,256,256);var r=g.createRadialGradient(128,128,70,128,128,128);r.addColorStop(0,'rgba(232,186,40,0)');r.addColorStop(.12,'rgba(232,186,40,1)');r.addColorStop(.85,'rgba(214,168,30,1)');r.addColorStop(1,'rgba(180,140,20,1)');g.fillStyle=r;g.beginPath();g.arc(128,128,128,0,7);g.fill();g.fillStyle='#fbfaf6';g.beginPath();g.arc(128,128,82,0,7);g.fill();});
+/* flowers: small posies on every table, large arrangements on the tier walls in 1996 */
+var flG=new T.SphereGeometry(1,7,5),flM=new T.MeshStandardMaterial({roughness:.85,metalness:0});
+function flowers(parent,list){var m=new T.InstancedMesh(flG,flM,list.length);list.forEach(function(f,i){dm.position.set(f[0],f[1],f[2]);dm.rotation.set(0,0,0);dm.scale.set(f[3],f[3]*.85,f[3]);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);col.setRGB(f[4],f[5],f[6]);m.setColorAt(i,col);});m.castShadow=true;parent.add(m);}
+function posy(out,x,y,z,r,n,pal){for(var i=0;i<n;i++){var a=rnd(0,6.3),d=rnd(0,r),c=Math.random()<.25?[.22,.38,.16]:pal[Math.random()*pal.length|0];out.push([x+Math.cos(a)*d,y+rnd(0,r*.9)+(r-d)*.5,z+Math.sin(a)*d,rnd(.25,.42)*r,c[0],c[1],c[2]]);}}
+var F76=[],F96=[];
+TB.forEach(function(t){var x=t[0]-t[4]*.2,z=t[2]-t[3]*.2;posy(F76,x,t[1]+.84,z,.07,7,[[.95,.78,.12],[.98,.86,.3]]);posy(F96,x,t[1]+.84,z,.08,8,[[.62,.06,.1],[.85,.32,.4],[.95,.9,.86]]);});
+[[-20,1],[-8,1],[8,1],[20,1]].forEach(function(q){[[q[0],-E],[q[0],E],[-E,q[0]],[E,q[0]]].forEach(function(c){posy(F96,c[0],TIER+.95,c[1],.38,46,[[.62,.06,.1],[.8,.18,.22],[.9,.5,.55],[.96,.92,.88]]);});});
+flowers(only76,F76);flowers(only96,F96);
 scene.children.slice(firstInterior).forEach(function(o){if(!o.isMesh&&!o.isInstancedMesh)return;var m=o.material;if(m===glassM||m===stemM||m===blobM||m===edgeM||m===poolM||m===lampMat)return;o.castShadow=true;o.receiveShadow=true;});
 ceilM.shadowSide=T.DoubleSide;
 var envMats=[carpet,woodM,riserM,tierTop,ceilM,colM,sill,head,glassM,brass,leather,clothM,plateM,stemM,chMat,frameM,shadeM];
-function interiorMats(){return [carpet,tierTop,woodM,riserM,colM,leather,chMat,frameM,ceilM,clothM,shadeM,sill,head];}
+function interiorMats(){return [carpet,tierTop,woodM,riserM,colM,leather,chMat,frameM,ceilM,clothM,shadeM,sill,head,beamM].concat(waveMats);}
 /* how the room responds to the time of day: daylight from the windows, warm lamplight and window reflections at night */
 var curEnv=envDay;
 function interiorTime(day,night){
- interiorMats().forEach(function(m){m.emissive.copy(m.color).multiplyScalar(.1+.45*night);});ceilM.emissive.copy(ceilM.color).multiplyScalar(.32+.25*night);colM.emissive.copy(colM.color).multiplyScalar(.2+.35*night);
+ interiorMats().forEach(function(m){m.emissive.copy(m.color).multiplyScalar(.1+.45*night);});ceilM.emissive.copy(ceilM.color).multiplyScalar(PER==='1996'?.5+.4*night:.32+.25*night);flM.emissive.setRGB(.1,.08,.07).multiplyScalar(.5+2*night);colM.emissive.copy(colM.color).multiplyScalar(.2+.35*night);
  brass.emissive.setRGB(.25,.17,.05).multiplyScalar(.2+.8*night);plateM.emissive.setRGB(.1,.09,.07).multiplyScalar(1+3*night);
  var e=night>.5?envNight:envDay;if(e!==curEnv){curEnv=e;envMats.forEach(function(m){m.envMap=e;});}
  glassM.opacity=.06+.16*night;glassM.envMapIntensity=.8+1.6*night;poolM.opacity=.25+.75*night;}
-function setPeriod(y){var P=PERIOD[y];carpet.color.set(P.carpet);tierTop.color.set(P.tier);colM.color.set(P.col);leather.color.set(P.leather);chMat.color.set(P.chair);ceilM.color.set(P.ceil);setTime(+document.getElementById('time').value);
+function setPeriod(y){var P=PERIOD[y];carpet.color.set(P.carpet);tierTop.color.set(P.tier);colM.color.set(P.col);leather.color.set(P.leather);chMat.color.set(P.chair);ceilM.color.set(P.ceil);riserM.color.set(P.riser);PER=y;only96.visible=(y==='1996');only76.visible=(y==='1976');plateM.map=(y==='1996')?plate96:null;plateM.needsUpdate=true;setTime(+document.getElementById('time').value);
  shades.visible=bulbs.visible=(y==='1976');[].forEach.call(document.querySelectorAll('[data-period]'),function(b){b.classList.toggle('on',b.dataset.period===y)});}
 
 /* time of day */
