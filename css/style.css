@@ -235,3 +235,14 @@ html,body{overflow-x:clip}
 @media(max-width:760px){.nav-drop{flex-direction:column;align-items:flex-start;gap:12px}.nav-caret{display:none}
 .nav-sub{position:static;opacity:1;visibility:visible;transform:none;padding:0 0 0 16px;border-left:1px solid var(--line)}
 .nav-sub a{border:0;box-shadow:none;padding:0;background:none}}
+
+/* 360° views hub */
+.v360-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:70px 12%;border-bottom:1px solid var(--line)}
+.v360-card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.v360-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.1)}
+.v360-card img{width:100%;height:auto;aspect-ratio:800/390;object-fit:cover;display:block}
+.v360-card>div{padding:20px 22px 24px}
+.v360-card h2{font-size:1.6rem;margin:6px 0 10px}
+.v360-card p{margin:0 0 14px}
+@media(max-width:900px){.v360-grid{grid-template-columns:1fr;padding:50px 7%}}
+@media(min-width:901px) and (max-width:1200px){.v360-grid{padding:60px 7%;gap:20px}}

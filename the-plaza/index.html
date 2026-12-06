@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="An interactive 360° reconstruction of Austin J. Tobin Plaza at the World Trade Center, with Fritz Koenig's Sphere and the Twin Towers rising above."><meta name="theme-color" content="#081426"><link rel="canonical" href="https://kaantv277.github.io/kaan-karatas-website/the-plaza/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kaan Karataş">
+  <meta property="og:title" content="The Plaza: a 360° reconstruction | Kaan Karataş">
+  <meta property="og:description" content="Stand on the World Trade Center plaza beside the Sphere and look up at the Twin Towers.">
+  <meta property="og:url" content="https://kaantv277.github.io/kaan-karatas-website/the-plaza/">
+  <meta property="og:image" content="https://kaantv277.github.io/kaan-karatas-website/images/tl-construction.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Kaan Karataş"><title>The Plaza · Kaan Karataş</title><link rel="stylesheet" href="../css/style.css?v=18"><script src="../js/main.js?v=15" defer></script><script data-goatcounter="https://kaankaratas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+.wow-hero{padding-bottom:60px}
+.viewer{position:relative;height:min(78vh,720px);min-height:420px;background:#0b1424;overflow:hidden;touch-action:none;cursor:grab;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.viewer.drag{cursor:grabbing}
+.viewer canvas{display:block;width:100%;height:100%}
+.v-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px;pointer-events:none}
+.v-clock{background:rgba(13,17,26,.72);color:#f6f1e7;padding:10px 14px;font:600 .78rem var(--sans);letter-spacing:.04em}
+.v-clock b{display:block;font:500 1.9rem/1 var(--serif);letter-spacing:-.01em;margin-top:2px}
+.v-dir{background:rgba(13,17,26,.72);color:#f6f1e7;padding:10px 14px;font:600 .78rem var(--sans);text-align:right;max-width:52%}
+.v-dir span{display:block;font:italic .9rem var(--serif);color:#d8cfbf;margin-top:3px}
+.v-labels{position:absolute;inset:0;pointer-events:none}
+.v-label{position:absolute;transform:translate(-50%,-100%);background:rgba(246,241,231,.92);color:#1d1b18;font:600 .7rem var(--sans);padding:4px 7px;white-space:nowrap;border-left:2px solid #7a1f2b}
+.v-label:after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(246,241,231,.8)}
+.v-bottom{position:absolute;left:0;right:0;bottom:0;padding:14px 20px 18px;background:linear-gradient(0deg,rgba(8,12,20,.85),rgba(8,12,20,0));color:#f6f1e7}
+.v-row{display:flex;align-items:center;gap:14px}
+.v-row button{flex:none;background:#f6f1e7;color:#1d1b18;border:0;padding:9px 14px;font:600 .78rem var(--sans);cursor:pointer}
+.v-row button:hover{background:#fff}
+.v-row input[type=range]{flex:1;accent-color:#7a1f2b;height:28px}
+.v-ticks{display:flex;justify-content:space-between;font:500 .7rem var(--sans);color:#cfc6b6;margin:2px 0 0 88px}
+.v-go{margin-bottom:10px;gap:8px;flex-wrap:wrap;font:600 .74rem var(--sans);color:#cfc6b6}.v-go button{padding:6px 10px;font-size:.72rem;background:rgba(246,241,231,.18);color:#f6f1e7;border:1px solid rgba(246,241,231,.4)}.v-go button.on{background:#f6f1e7;color:#1d1b18}
+.v-pad{position:absolute;right:20px;bottom:118px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px}.v-pad button{background:rgba(246,241,231,.88);color:#1d1b18;border:0;font:700 1rem var(--sans);cursor:pointer;touch-action:none;user-select:none}.v-pad button:active{background:#fff}.v-pad [data-mv=f]{grid-column:2;grid-row:1}.v-pad [data-mv=l]{grid-column:1;grid-row:2}.v-pad [data-mv=b]{grid-column:2;grid-row:2}.v-pad [data-mv=r]{grid-column:3;grid-row:2}
+@media (max-width:700px){.v-pad{bottom:150px;right:10px;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}}
+.v-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(13,17,26,.72);color:#f6f1e7;padding:12px 16px;font:600 .82rem var(--sans);pointer-events:none;transition:opacity .6s}
+.real360{position:relative;aspect-ratio:16/9;background:#0b1424;margin:0 0 18px;border:1px solid var(--line)}.real360 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v-fallback{color:#f6f1e7;padding:40px;font:1rem/1.6 var(--sans)}
+@media (max-width:700px){.v-ticks{margin-left:0}.v-clock b{font-size:1.5rem}.v-top{padding:10px}.v-bottom{padding:10px 12px 14px}}
+</style></head>
+<body>
+<header class="site-header"><a class="wordmark" href="../">KK<span>.</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button><nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../">Home</a><div class="nav-drop has-active"><a href="../archive/">Archive</a><span class="nav-caret" aria-hidden="true"></span><div class="nav-sub"><a href="../timeline/">Timeline</a><a class="active" href="../360-views/">360° Views</a></div></div><a href="../writing/">Writing</a><a href="../book/">Book</a><a href="../blog/">Blog</a><a href="../about/">About</a><a href="../contact/">Contact</a></nav></header>
+<main class="page-main">
+<section class="page-hero wow-hero"><p class="eyebrow">INTERACTIVE RECONSTRUCTION · AUSTIN J. TOBIN PLAZA, GROUND LEVEL</p><h1>The<br><em>Plaza.</em></h1><p class="page-lead">Stand on the five-acre plaza at the foot of the Twin Towers, beside Fritz Koenig's Sphere. Drag to look around and up, walk across the plaza, and move the line below to change the time.</p></section>
+
+<div class="viewer" id="viewer" aria-label="Interactive 360-degree view of the World Trade Center plaza">
+  <div class="v-labels" id="labels"></div>
+  <div class="v-top"><div class="v-clock">TIME<b id="clock">07:00</b></div><div class="v-dir" id="dir">LOOKING NORTH<span>Midtown Manhattan</span></div></div>
+  <div class="v-hint" id="hint">Drag to look around · use the arrows to walk</div>
+  <div class="v-pad" aria-label="Walk"><button type="button" data-mv="f" aria-label="Walk forward">▲</button><button type="button" data-mv="l" aria-label="Step left">◀</button><button type="button" data-mv="b" aria-label="Walk back">▼</button><button type="button" data-mv="r" aria-label="Step right">▶</button></div>
+  <div class="v-bottom">
+    <div class="v-row v-go"><span>Go to</span><button type="button" data-vp="0">The Sphere</button><button type="button" data-vp="1">North Tower</button><button type="button" data-vp="2">South Tower</button><button type="button" data-vp="3">Look up</button></div>
+    <div class="v-row"><button type="button" id="play">▶ Play the day</button><input type="range" id="time" min="5" max="24" step="0.05" value="7" aria-label="Time of day"></div>
+    <div class="v-ticks" aria-hidden="true"><span>05:00</span><span>09:00</span><span>13:00</span><span>17:00</span><span>21:00</span><span>24:00</span></div>
+  </div>
+</div>
+
+<section class="content-section"><p class="eyebrow">ABOUT THE PLAZA</p><div class="prose">
+<p>The World Trade Center plaza opened in April 1973. Covering about five acres, it was at the time the largest plaza in New York City by area. It was surrounded by the North Tower, the South Tower, the Marriott hotel (3 World Trade Center), and 4, 5 and 6 World Trade Center; 7 World Trade Center stood across Vesey Street. In 1982 the Port Authority named it Austin J. Tobin Plaza, after its former executive director, who had promoted the building of the towers.</p>
+<p>At its centre stood <strong>The Sphere</strong>, a bronze sculpture about 25 feet (7.6 meters) high by the German artist Fritz Koenig, dedicated in 1972 and set in a fountain. Office workers ate lunch here, and crowds gathered for events. A renovation in 1998–99 replaced the marble paving with gray and pink granite and added benches, planters and trees. The plaza was destroyed on September 11, 2001. The Sphere survived, damaged; it now stands in Liberty Park, overlooking the 9/11 Memorial.</p>
+</div></section>
+<section class="content-section"><p class="eyebrow">A NOTE ON THIS RECONSTRUCTION</p><div class="prose tl-sources">
+<p>This is an artistic reconstruction, not a photograph. The buildings and the plaza are simplified and not to scale, and their positions are approximate; the plaza's other artworks are not shown. Sources: <a href="https://en.wikipedia.org/wiki/Austin_J._Tobin_Plaza" target="_blank" rel="noopener noreferrer">Austin J. Tobin Plaza (Wikipedia)</a>; <a href="https://911memorial.org/learn/resources/digital-exhibitions/world-trade-center-history/world-trade-center-facts-and-figures" target="_blank" rel="noopener noreferrer">9/11 Memorial &amp; Museum, World Trade Center Facts and Figures</a>. Built with three.js. <a class="arrow-link" href="../360-views/">All 360° views ↗</a></p>
+</div></section>
+</main>
+<footer class="site-footer"><a class="wordmark" href="../">KK<span>.</span></a><p>Independent Researcher · Istanbul</p><p>© <span class="year">2026</span> Kaan Karataş</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var viewer=document.getElementById('viewer');
+if(!window.THREE){viewer.innerHTML='<p class="v-fallback">The interactive view could not load. Please try again later.</p>';return;}
+var T=THREE,W=viewer.clientWidth,H=viewer.clientHeight;
+var renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});}catch(e){viewer.innerHTML='<p class="v-fallback">Your browser does not support WebGL, which this view needs.</p>';return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(W,H);viewer.insertBefore(renderer.domElement,viewer.firstChild);
+var scene=new T.Scene();
+var camera=new T.PerspectiveCamera(60,W/H,0.1,30000);camera.position.set(150,STREET+1.6,64);camera.rotation.order='YXZ';
+var STREET=-410;
+scene.fog=new T.Fog(0xbfd3e6,1500,14000);
+
+/* sky dome */
+var skyU={top:{value:new T.Color()},hor:{value:new T.Color()},sunDir:{value:new T.Vector3()},sunCol:{value:new T.Color()},sunAmt:{value:0}};
+var sky=new T.Mesh(new T.SphereGeometry(20000,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunDir;uniform vec3 sunCol;uniform float sunAmt;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.55));float s=max(dot(vP,normalize(sunDir)),0.);c+=sunCol*(pow(s,8.)*.55+pow(s,600.)*2.5)*sunAmt;if(vP.y<0.)c=hor*.9;gl_FragColor=vec4(c,1.);}'}));
+scene.add(sky);
+/* stars */
+var sg=new T.BufferGeometry(),sp=[];for(var i=0;i<900;i++){var a=Math.random()*Math.PI*2,e=Math.random()*1.3+.08;sp.push(Math.cos(a)*Math.cos(e)*18000,Math.sin(e)*18000,Math.sin(a)*Math.cos(e)*18000);}
+sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));var starMat=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false});scene.add(new T.Points(sg,starMat));
+
+/* lights */
+var hemi=new T.HemisphereLight(0xdfe9f5,0x404850,.8);scene.add(hemi);
+var sun=new T.DirectionalLight(0xffffff,1);scene.add(sun);
+var room=new T.AmbientLight(0xffd9a8,.25);scene.add(room);
+
+/* geography: Manhattan runs about 29 degrees east of north. v = distance up the island, w = distance across (east +) */
+var CA=Math.cos(.506),SA=Math.sin(.506);
+function P(v,w){return [SA*v+CA*w,-(CA*v-SA*w)];}
+function VW(x,z){return [SA*x-CA*z,CA*x+SA*z];}
+var land=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshLambertMaterial({color:0x6b6a63}));land.rotation.x=-Math.PI/2;land.position.y=STREET-8;scene.add(land);
+var waterMat=new T.MeshPhongMaterial({color:0x3b5a73,shininess:60,specular:0x667788});
+function strip(v0,v1,w0,w1){var c=P((v0+v1)/2,(w0+w1)/2),m=new T.Mesh(new T.PlaneGeometry(w1-w0,v1-v0),waterMat);m.rotation.order='YXZ';m.rotation.y=-.506;m.rotation.x=-Math.PI/2;m.position.set(c[0],STREET-1,c[1]);scene.add(m);}
+strip(-1400,30000,-2100,-450);  /* Hudson River */
+strip(-1400,9000,1500,2100);    /* East River */
+strip(-30000,-1400,-3500,2600); /* Upper New York Bay */
+function isWater(x,z){var q=VW(x,z),v=q[0],w=q[1];return (v>-1400&&w>-2100&&w<-450)||(v>-1400&&v<9000&&w>1500&&w<2100)||(v<=-1400&&w>-3500&&w<2600);}
+function box(w,h,d,x,y,z,m){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m||lmMat);o.position.set(x,y+h/2,z);scene.add(o);return o;}
+function lbox(w,h,d,x,y,z,m){var o=box(w,h,d,x,y,z,m);o.rotation.y=-.506;return o;}
+var lmMat=new T.MeshLambertMaterial({color:0xcfcac0});
+
+/* city: dense blocks on the real street grid (Manhattan's avenues and streets), brick, stone and glass colours, lit windows at night */
+function facade(lit){var c=document.createElement('canvas');c.width=64;c.height=128;var g=c.getContext('2d');
+ g.fillStyle=lit?'#000':'#ebe7df';g.fillRect(0,0,64,128);
+ for(var y=10;y<128;y+=8)for(var x=3;x<64;x+=8){if(lit){if(Math.random()<.55){g.fillStyle='rgb(255,'+(205+Math.random()*40|0)+','+(130+Math.random()*60|0)+')';g.fillRect(x-1,y-1,7,7);}}else{g.fillStyle=Math.random()<.5?'#4f5864':'#646d79';g.fillRect(x,y,5,5);}}
+ g.fillStyle=lit?'#000':'#6e6a64';g.fillRect(0,0,64,6); /* roof band: the top face of every building samples this */
+ var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;return tx;}
+var dm=new T.Object3D(),col=new T.Color(),bMats=[];
+var PAL={brick:[[.6,.38,.3],[.5,.32,.26],[.66,.45,.36],[.55,.44,.36]],stone:[[.76,.69,.57],[.84,.8,.72],[.66,.64,.6],[.9,.88,.84]],glass:[[.38,.42,.46],[.55,.58,.6],[.7,.72,.73],[.3,.32,.34]]};
+function inPark(v,w){return (v>7300&&v<11300&&w>350&&w<1150)||(v>-1380&&v<-1080&&w>-350&&w<500);}
+function zoneH(v,w){
+ if(w>-450&&w<1500&&v>-1400){ if(v<900)return [50,240]; if(v>3000&&v<6500)return [60,300]; if(v>11300)return [30,90]; return [20,70];}
+ if(w<=-2100&&w>-3300&&v>-900&&v<900)return [30,170];
+ if(w>=2100&&w<3300&&v>-600&&v<600)return [25,120];
+ return [8,30];}
+var BL=[],RMAX=10500,LMK=[P(4300,700),P(5300,1250),P(650,350),P(250,1550),P(-50,2050)];
+function lot(v,w,lw,ld){var p=P(v,w),x=p[0],z=p[1],dist=Math.hypot(x,z);if(dist>RMAX||dist<170||(x>-70&&x<225&&z>-135&&z<195)||Math.hypot(x-40,z-120)<75||isWater(x,z)||inPark(v,w))return;
+ var hr=zoneH(v,w),h=hr[0]+Math.pow(Math.random(),2.4)*(hr[1]-hr[0]);if(Math.random()<.04)h*=1.6;h=Math.min(h,250);if(LMK.some(function(q){return Math.hypot(x-q[0],z-q[1])<70}))return;
+ var k=h>110?'glass':(h>45?(Math.random()<.5?'stone':'brick'):(Math.random()<.7?'brick':'stone')),c=PAL[k][Math.random()*4|0],s=.88+Math.random()*.24;
+ BL.push([x,z,lw*(.82+Math.random()*.16),h,ld*(.8+Math.random()*.18),c[0]*s,c[1]*s,c[2]*s]);}
+function block(v0,v1,w0,w1,step){var rows=(v1-v0)>50?2:1,rd=(v1-v0)/rows;for(var r=0;r<rows;r++){var w=w0;while(w<w1){var lw=Math.min(w1-w,step*(.7+Math.random()*.8));if(lw<8)break;lot(v0+rd*(r+.5),w+lw/2,lw,rd);w+=lw;}}}
+for(var v=-9000;v<16500;){
+ var man=true,dv=(v>900)?80:110;
+ for(var w=-9000;w<9000;){var inM=(w>-450&&w<1500&&v>-1400),dw=inM?(v>900?270:130):120,p0=P(v,w),d0=Math.hypot(p0[0],p0[1]);
+  if(d0<RMAX+400){var far=Math.max(1,d0/3500);
+   if(inM)block(v+(v>900?9:8),v+dv-9,w+15,w+dw-15,32*Math.min(far,2.2));
+   else if(Math.random()<1.1-far*.12)block(v+9,v+dv*Math.min(far,2.5)-9,w+9,w+dw*Math.min(far,2.5)-9,36*far);}
+  w+=inM?dw:dw*Math.min(far||1,2.5);}
+ v+=dv;}
+[[0,30,.45],[30,70,1.1],[70,150,2.4],[150,1e9,5]].forEach(function(gp){var list=BL.filter(function(b){return b[3]>=gp[0]&&b[3]<gp[1]});if(!list.length)return;
+ var d=facade(false),l=facade(true);d.repeat.set(1,gp[2]);l.repeat.set(1,gp[2]);
+ var geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);var uv=geo.attributes.uv;for(var i=8;i<16;i++)uv.setXY(i,.5,.985/gp[2]);
+ var m=new T.MeshLambertMaterial({map:d,emissiveMap:l,emissive:0xffffff,emissiveIntensity:0});bMats.push(m);
+ var im=new T.InstancedMesh(geo,m,list.length);list.forEach(function(b,i){dm.position.set(b[0],STREET,b[1]);dm.scale.set(b[2],b[3],b[4]);dm.rotation.set(0,-.506,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);col.setRGB(b[5],b[6],b[7]);im.setColorAt(i,col);});
+ im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;scene.add(im);});
+window.__cityCount=BL.length;
+/* ground between buildings: streets and rooftops seen from above */
+(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.fillStyle='#5e5a54';g.fillRect(0,0,128,128);
+ for(var i=0;i<60;i++){var cc=PAL.brick.concat(PAL.stone)[Math.random()*8|0];g.fillStyle='rgb('+(cc[0]*200|0)+','+(cc[1]*200|0)+','+(cc[2]*200|0)+')';g.fillRect(12+Math.random()*104,12+Math.random()*104,6+Math.random()*16,6+Math.random()*16);}
+ g.fillStyle='#3e3d3b';g.fillRect(0,0,128,10);g.fillRect(0,0,8,128);
+ var tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(700,700);tx.anisotropy=4;land.material.map=tx;land.material.color.set(0xffffff);land.material.needsUpdate=true;land.rotation.z=.506;})();
+var parkM=new T.MeshLambertMaterial({color:0x4f6b3a});
+function greenArea(v0,v1,w0,w1){var c=P((v0+v1)/2,(w0+w1)/2),m=new T.Mesh(new T.PlaneGeometry(w1-w0,v1-v0),parkM);m.rotation.order='YXZ';m.rotation.y=-.506;m.rotation.x=-Math.PI/2;m.position.set(c[0],STREET-.5,c[1]);scene.add(m);}
+greenArea(7300,11300,350,1150);greenArea(-1380,-1080,-350,500);
+/* clouds */
+var cloudTex=(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');for(var i=0;i<26;i++){var x=24+Math.random()*80,y=44+Math.random()*40,r=14+Math.random()*24,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}return new T.CanvasTexture(c);})();
+var clouds=[];for(var ci=0;ci<18;ci++){var cm=new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.8,depthWrite:false,fog:false});var spr=new T.Sprite(cm);var ca=Math.random()*Math.PI*2,cr=6000+Math.random()*7000;spr.position.set(Math.cos(ca)*cr,900+Math.random()*1800,Math.sin(ca)*cr);var cs=2200+Math.random()*2600;spr.scale.set(cs,cs*.45,1);scene.add(spr);clouds.push(cm);}
+
+/* landmarks, placed by real direction and distance from the North Tower */
+/* South Tower: 59 narrow aluminium-clad columns per face with slit windows between, mechanical floors and a white parapet */
+var stTex=(function(lit){var out=[];[0,1].forEach(function(L){var c=document.createElement('canvas');c.width=1024;c.height=2048;var g=c.getContext('2d'),fh=2048/110,cw=1024/59;
+ g.fillStyle=L?'#000':'#3a4148';g.fillRect(0,0,1024,2048);
+ if(L){for(var f=0;f<110;f++)for(var i=0;i<59;i++)if(Math.random()<.4){g.fillStyle='rgba(255,'+(210+Math.random()*40|0)+',150,'+(.6+Math.random()*.4)+')';g.fillRect(i*cw+cw*.66,2048-(f+1)*fh+2,cw*.3,fh-4);}}
+ else{for(var i=0;i<59;i++){var x=i*cw,gr=g.createLinearGradient(x,0,x+cw*.66,0);gr.addColorStop(0,'#9aa1a8');gr.addColorStop(.45,'#d9dde1');gr.addColorStop(1,'#a3aab1');g.fillStyle=gr;g.fillRect(x,0,cw*.66,2048);}
+  for(var f=0;f<110;f++){g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,2048-f*fh,1024,1);}
+  [[41,43],[75,77],[107,109]].forEach(function(m){g.fillStyle='rgba(150,156,162,.75)';g.fillRect(0,2048-m[1]*fh,1024,(m[1]-m[0])*fh);for(var y=2048-m[1]*fh;y<2048-m[0]*fh;y+=3){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,y,1024,1);}});
+  g.fillStyle='#e9ebec';g.fillRect(0,0,1024,10);
+  /* at the base, every three columns merge into one under tall pointed arches (the "tridents") */
+  var y0=2048-9*fh;g.fillStyle='#22272c';g.fillRect(0,y0,1024,2048-y0);
+  for(var i=0;i+2<59;i+=3){var cx=(i+1)*cw+cw*.33,gr2=g.createLinearGradient(cx-cw*.6,0,cx+cw*.6,0);gr2.addColorStop(0,'#a1a8ae');gr2.addColorStop(.5,'#e2e5e8');gr2.addColorStop(1,'#a7aeb4');g.fillStyle=gr2;
+   g.beginPath();g.moveTo(i*cw,y0);g.lineTo(i*cw+cw*.66,y0);g.lineTo(cx-cw*.45,y0+fh*2.6);g.lineTo(cx-cw*.45,2048);g.lineTo(cx+cw*.45,2048);g.lineTo(cx+cw*.45,y0+fh*2.6);g.lineTo((i+2)*cw,y0);g.lineTo((i+2)*cw+cw*.66,y0);g.lineTo(cx+cw*.55,y0+fh*1.8);g.lineTo(cx-cw*.55,y0+fh*1.8);g.closePath();g.fill();
+   g.fillRect((i+1)*cw,y0,cw*.66,fh*1.8);}}
+ var t=new T.CanvasTexture(c);t.anisotropy=8;out.push(t);});return out;})();
+var stMat=new T.MeshStandardMaterial({color:0xffffff,map:stTex[0],emissiveMap:stTex[1],emissive:0x000000,metalness:.45,roughness:.4});
+var stRoof=new T.MeshLambertMaterial({color:0x9c9d9b});
+var st=new T.Mesh(new T.BoxGeometry(63,417,63),[stMat,stMat,stRoof,stRoof,stMat,stMat]);st.position.set(40,STREET+208.5,120);scene.add(st); /* South Tower */
+var E1=P(4300,700),ex=E1[0],ez=E1[1]; /* Empire State Building, about 4.4 km north-north-east */
+lbox(130,90,60,ex,STREET,ez);lbox(80,180,45,ex,STREET+90,ez);lbox(50,100,35,ex,STREET+270,ez);lbox(20,40,20,ex,STREET+370,ez);lbox(4,60,4,ex,STREET+410,ez);
+var C1=P(5300,1250),cx=C1[0],cz=C1[1]; /* Chrysler Building */
+lbox(70,160,70,cx,STREET,cz);lbox(46,80,46,cx,STREET+160,cz);var crown=new T.Mesh(new T.ConeGeometry(22,60,8),new T.MeshPhongMaterial({color:0xd8dde2,shininess:90}));crown.position.set(cx,STREET+270,cz);scene.add(crown);lbox(2,40,2,cx,STREET+300,cz);
+var W1=P(650,350); /* Woolworth Building */
+lbox(45,190,45,W1[0],STREET,W1[1]);lbox(22,55,22,W1[0],STREET+190,W1[1]);
+/* Brooklyn Bridge across the East River */
+var B1=P(250,1550),B2=P(-50,2050),BM=P(100,1800);
+lbox(18,85,26,B1[0],STREET,B1[1]);lbox(18,85,26,B2[0],STREET,B2[1]);
+(function(){var A=P(380,1300),Z=P(-180,2300),L=[];[[A,B1],[B1,BM],[BM,B2],[B2,Z]].forEach(function(s,i){var y0=(i===0||i===2)?STREET+38:STREET+85,y1=(i===1||i===3)?STREET+38:STREET+85;L.push(s[0][0],y0,s[0][1],s[1][0],y1,s[1][1]);});
+ var lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(L,3));scene.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x9c968a})));
+ var deck=new T.Mesh(new T.BoxGeometry(22,6,Math.hypot(Z[0]-A[0],Z[1]-A[1])),lmMat);deck.position.set((A[0]+Z[0])/2,STREET+36,(A[1]+Z[1])/2);deck.rotation.y=Math.atan2(Z[0]-A[0],Z[1]-A[1]);scene.add(deck);})();
+/* Statue of Liberty, about 3.3 km to the south-south-west in the harbor */
+var LX=-1500,LZ=2940,lib=new T.MeshLambertMaterial({color:0x8fb9a8});
+lbox(90,30,90,LX,STREET,LZ,new T.MeshLambertMaterial({color:0x8a8478}));lbox(40,47,40,LX,STREET+30,LZ,new T.MeshLambertMaterial({color:0xa49e90}));
+var fig=new T.Mesh(new T.CylinderGeometry(6,11,46,8),lib);fig.position.set(LX,STREET+100,LZ);scene.add(fig);lbox(3,20,3,LX+7,STREET+123,LZ,lib);
+var EI=P(-2100,-2300);lbox(260,6,140,EI[0],STREET,EI[1],new T.MeshLambertMaterial({color:0x7d7a6e})); /* Ellis Island */
+
+/* Austin J. Tobin Plaza: the five-acre plaza east of the towers, ringed by 4, 5 and 6 World Trade Center and the Marriott,
+   with Fritz Koenig's bronze Sphere at its centre */
+var MAXA=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ctex(w,h,draw,rx,ry){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');draw(g,w,h);var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=MAXA;return t;}
+function grain(g,w,h,amp){var d=g.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var n=(Math.random()-.5)*amp;a[i]+=n;a[i+1]+=n;a[i+2]+=n;}g.putImageData(d,0,0);}
+var GY=STREET,EYE=GY+1.6,SPH=[118,60];
+sun.target.position.set(80,GY,60);scene.add(sun.target);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+(function(c){c.left=c.bottom=-260;c.right=c.top=260;c.near=4300;c.far=5700;c.updateProjectionMatrix();})(sun.shadow.camera);sun.shadow.bias=-.0006;sun.shadow.normalBias=.2;
+var first=scene.children.length;
+/* granite paving in a large square grid (gray and pink after the 1999 renovation) */
+var paveTex=ctex(256,256,function(g,w,h){for(var y=0;y<4;y++)for(var x=0;x<4;x++){var p=Math.random()<.5;g.fillStyle=p?'#d8cfc8':'#cfcfcc';g.fillRect(x*64,y*64,64,64);}grain(g,w,h,30);
+ g.fillStyle='rgba(0,0,0,.25)';for(var k=0;k<=4;k++){g.fillRect(k*64,0,1.5,h);g.fillRect(0,k*64,w,1.5);}},60,60);
+var paveM=new T.MeshStandardMaterial({color:0x9a948d,map:paveTex,roughness:.75,metalness:0});paveM.emissiveMap=paveTex;
+var plaza=new T.Mesh(new T.PlaneGeometry(360,360),paveM);plaza.rotation.x=-Math.PI/2;plaza.position.set(60,GY+.05,40);scene.add(plaza);
+/* low buildings around the plaza: dark bronze facades with tall narrow windows like the towers */
+function lowTex(fl){return ctex(512,512,function(g,w,h){g.fillStyle='#2a2522';g.fillRect(0,0,w,h);var cw=w/40,fh=h/fl;
+ for(var i=0;i<40;i++){g.fillStyle='#6b5a4c';g.fillRect(i*cw,0,cw*.55,h);}for(var f=0;f<fl;f++){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,f*fh,w,2);}g.fillStyle='#8a7a6a';g.fillRect(0,0,w,6);});}
+var lowM=[];function low(x0,z0,x1,z1,h,fl,label){var t=lowTex(fl),m=new T.MeshStandardMaterial({color:0xffffff,map:t,roughness:.5,metalness:.3});m.emissiveMap=t;lowM.push(m);
+ var top=new T.MeshStandardMaterial({color:0x5a5550,roughness:.9});var b=new T.Mesh(new T.BoxGeometry(x1-x0,h,z1-z0),[m,m,top,top,m,m]);b.position.set((x0+x1)/2,GY+h/2,(z0+z1)/2);scene.add(b);return b;}
+var BLD=[[-31.5,-31.5,31.5,31.5],[8.5,88.5,71.5,151.5]];
+[[150,-60,215,15,36,9],[150,115,215,185,36,9],[-60,-125,45,-55,32,8],[-55,100,5,170,75,22]].forEach(function(b){low(b[0],b[1],b[2],b[3],b[4],b[5]);BLD.push(b);});
+var w7=new T.MeshStandardMaterial({color:0x8a5e50,roughness:.6,metalness:.2});box(95,174,60,10,GY,-235,w7); /* 7 World Trade Center across Vesey Street */
+/* the Sphere in its round fountain */
+var basinM=new T.MeshStandardMaterial({color:0x9a958f,roughness:.6});
+var ringO=new T.Mesh(new T.CylinderGeometry(12.6,12.6,.7,64,1,true),basinM);ringO.position.set(SPH[0],GY+.35,SPH[1]);scene.add(ringO);
+var rim=new T.Mesh(new T.RingGeometry(12,12.8,64),basinM);rim.rotation.x=-Math.PI/2;rim.position.set(SPH[0],GY+.71,SPH[1]);scene.add(rim);
+var fWater=new T.MeshStandardMaterial({color:0x3d5c6c,roughness:.08,metalness:.4,transparent:true,opacity:.9});var pool=new T.Mesh(new T.CircleGeometry(12.2,64),fWater);pool.rotation.x=-Math.PI/2;pool.position.set(SPH[0],GY+.5,SPH[1]);scene.add(pool);
+var bronzeTex=ctex(512,256,function(g,w,h){g.fillStyle='#b0a088';g.fillRect(0,0,w,h);grain(g,w,h,40);
+ for(var i=0;i<26;i++){g.strokeStyle='rgba(40,30,20,.55)';g.lineWidth=2.5;g.beginPath();var y=rnd(20,h-20);g.moveTo(0,y);for(var x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x/rnd(40,90))*rnd(4,14));g.stroke();}
+ for(var j=0;j<18;j++){g.strokeStyle='rgba(40,30,20,.5)';g.lineWidth=2;var x0=rnd(0,w);g.beginPath();g.moveTo(x0,rnd(0,h*.3));g.lineTo(x0+rnd(-20,20),rnd(h*.6,h));g.stroke();}
+ for(var k=0;k<40;k++){var x1=rnd(0,w),y1=rnd(0,h),r=rnd(8,30),gr=g.createRadialGradient(x1,y1,0,x1,y1,r);gr.addColorStop(0,'rgba(70,110,90,.35)');gr.addColorStop(1,'rgba(70,110,90,0)');g.fillStyle=gr;g.fillRect(x1-r,y1-r,2*r,2*r);}});
+var bronzeM=new T.MeshStandardMaterial({color:0xc8b08a,map:bronzeTex,bumpMap:bronzeTex,bumpScale:.08,roughness:.4,metalness:.75});bronzeM.emissiveMap=bronzeTex;
+var sg=new T.SphereGeometry(3.8,64,40);(function(){var p=sg.attributes.position,v=new T.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var a=Math.atan2(v.z,v.x);v.multiplyScalar(1+.018*Math.sin(3*a+v.y)+.01*Math.sin(7*v.y));p.setXYZ(i,v.x,v.y,v.z);}sg.computeVertexNormals();})();
+var sphere=new T.Mesh(sg,bronzeM);sphere.position.set(SPH[0],GY+.5+1.6+3.6,SPH[1]);scene.add(sphere);
+box(2.4,1.7,2.4,SPH[0],GY+.5,SPH[1],new T.MeshStandardMaterial({color:0x6a5a48,roughness:.5,metalness:.6}));
+/* fountain jets around the base */
+var jetM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false});
+for(var j=0;j<24;j++){var a=j/24*Math.PI*2,jt=new T.Mesh(new T.CylinderGeometry(.03,.09,1.4,6),jetM);jt.position.set(SPH[0]+Math.cos(a)*9.5,GY+1.2,SPH[1]+Math.sin(a)*9.5);scene.add(jt);}
+/* planters with trees and benches (added in the 1998–99 renovation), lamp posts */
+var planterM=new T.MeshStandardMaterial({color:0x8d8680,roughness:.7}),leafM=new T.MeshStandardMaterial({color:0x4f6e38,roughness:.9}),trunkM=new T.MeshStandardMaterial({color:0x4a3a2c,roughness:.9}),benchM=new T.MeshStandardMaterial({color:0x7a5638,roughness:.6});
+[[80,-30],[110,-35],[140,-30],[85,150],[115,155],[140,150],[160,35],[160,85],[60,10],[95,110]].forEach(function(p){var pl=new T.Mesh(new T.CylinderGeometry(2.2,2.2,.8,24),planterM);pl.position.set(p[0],GY+.4,p[1]);scene.add(pl);
+ box(.3,3,.3,p[0],GY+.8,p[1],trunkM);var cr=new T.Mesh(new T.IcosahedronGeometry(2.4,1),leafM);cr.position.set(p[0],GY+5,p[1]);cr.scale.set(1,.85,1);scene.add(cr);
+ box(3.2,.45,.6,p[0],GY,p[1]+3.2,benchM);});
+var lampMat=new T.MeshBasicMaterial({color:0xffe2b0}),poleM=new T.MeshStandardMaterial({color:0x2a2a2a,roughness:.5,metalness:.6}),lamps=[];
+for(var lx=70;lx<=165;lx+=24)[-40,160].forEach(function(lz){box(.18,4.5,.18,lx,GY,lz,poleM);var g=new T.Mesh(new T.SphereGeometry(.32,12,8),lampMat);g.position.set(lx,GY+4.7,lz);scene.add(g);});
+[[100,25],[136,25],[100,95],[136,95]].forEach(function(p){box(.18,4.5,.18,p[0],GY,p[1],poleM);var g=new T.Mesh(new T.SphereGeometry(.32,12,8),lampMat);g.position.set(p[0],GY+4.7,p[1]);scene.add(g);});
+/* the North Tower and its transmission tower */
+var nt=new T.Mesh(new T.BoxGeometry(63,417,63),[stMat,stMat,stRoof,stRoof,stMat,stMat]);nt.position.set(0,STREET+208.5,0);scene.add(nt);
+var NR=STREET+417,ant=[[7,8,10],[4,3.4,25],[2.8,2.2,30],[1.8,1.2,25],[.9,.5,20]],ay=NR+5,antM=new T.MeshStandardMaterial({color:0xdcdcd8,roughness:.5,metalness:.3});box(20,5,20,0,NR,0,antM);
+ant.forEach(function(s){var c=new T.Mesh(new T.CylinderGeometry(s[1],s[0],s[2],12),antM);c.position.set(0,ay+s[2]/2,0);scene.add(c);ay+=s[2];});
+var redM=new T.MeshBasicMaterial({color:0xff2a1a}),aLights=[];[NR+40,NR+70,ay].forEach(function(y){var l=new T.Mesh(new T.SphereGeometry(1,8,6),redM);l.position.set(0,y,0);scene.add(l);aLights.push(l);});
+scene.children.slice(first).forEach(function(o){if(o.isMesh&&o.material!==lampMat&&o.material!==redM&&o.material!==jetM&&o!==pool){o.castShadow=true;o.receiveShadow=true;}});
+st.castShadow=true;st.receiveShadow=true;plaza.castShadow=false;
+var plazaMats=[paveM,bronzeM,planterM,benchM].concat(lowM);
+function interiorTime(day,night){plazaMats.forEach(function(m){m.emissive.copy(m.color).multiplyScalar(.03+.14*night);});
+ lowM.forEach(function(m){m.emissive.setRGB(1,.85,.6).multiplyScalar(.04+.3*night);});
+ lampMat.color.setRGB(1,.89,.69).multiplyScalar(.3+.7*night);aLights.forEach(function(l){l.visible=night>.2;});}
+var VP=[[150,64,Math.PI/2,.22],[46,0,Math.PI/2,.55],[86,120,Math.PI/2,.5],[50,60,Math.PI/2,1.15]];
+function setPeriod(){}
+
+/* time of day */
+function smooth(a,b,x){x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x);}
+var cNight={top:new T.Color(0x060b1a),hor:new T.Color(0x1a2440)},cDawn={top:new T.Color(0x3a4f7a),hor:new T.Color(0xf2a46b)},cDay={top:new T.Color(0x3d7cc9),hor:new T.Color(0xc4dcef)},cDusk={top:new T.Color(0x2c3566),hor:new T.Color(0xf08a4b)};
+function lerpC(a,b,f){return a.clone().lerp(b,f);}
+function setTime(h){
+ var ang=(h-5.75)/14.5*Math.PI,el=Math.sin(ang),dir=new T.Vector3(Math.cos(ang),Math.max(el,-.3)*1.1,-0.35).normalize();
+ /* morning sun in the east (+x), evening in the west (-x), south at noon */
+ dir.set(Math.cos(ang)*1,Math.max(el,-.4),.55*Math.sin(ang)).normalize();
+ var day=smooth(-.12,.25,el),dawn=h<12?(1-smooth(.05,.35,el))*smooth(-.18,0,el):0,dusk=h>=12?(1-smooth(.05,.35,el))*smooth(-.18,0,el):0;
+ var top=lerpC(cNight.top,cDay.top,day),hor=lerpC(cNight.hor,cDay.hor,day);
+ if(dawn>0){top.lerp(cDawn.top,dawn*.6);hor.lerp(cDawn.hor,dawn*.85);}
+ if(dusk>0){top.lerp(cDusk.top,dusk*.6);hor.lerp(cDusk.hor,dusk*.85);}
+ skyU.top.value.copy(top);skyU.hor.value.copy(hor);skyU.sunDir.value.copy(dir);skyU.sunAmt.value=smooth(-.1,.05,el);
+ skyU.sunCol.value.setRGB(1,.75+.25*day,.5+.5*day);
+ scene.fog.color.copy(hor);scene.fog.near=150+day*250;scene.fog.far=7000+day*7500;
+ sun.position.copy(dir).multiplyScalar(5000).add(sun.target.position);sun.intensity=Math.max(el,0)*1.2;sun.color.copy(skyU.sunCol.value);
+ hemi.intensity=.15+.75*day;hemi.color.copy(top).lerp(new T.Color(0xffffff),.5);hemi.groundColor.setRGB(.25*day+.05,.27*day+.05,.3*day+.07);
+ var night=1-day;room.intensity=.12;
+ interiorTime(day,night);starMat.opacity=smooth(.5,1,night)*.9;
+ waterMat.color.copy(hor).multiplyScalar(.45).lerp(new T.Color(0x2a4a63),.5);
+ bMats.forEach(function(m){m.emissiveIntensity=.75*smooth(.3,.9,night);});
+ clouds.forEach(function(m){m.opacity=.75*day+.2*(dawn+dusk);m.color.copy(hor).lerp(new T.Color(0xffffff),.55*day);});
+ parkM.color.setRGB(.31,.42,.23).multiplyScalar(.35+.65*day);
+ stMat.color.setRGB(1,1,1).multiplyScalar(.35+.65*day);stMat.emissive.setRGB(1,.88,.65).multiplyScalar(.9*smooth(.3,.9,night));stMat.envMapIntensity=.2+.6*day;
+ 
+ var hh=Math.floor(h)%24,mm=Math.round((h-Math.floor(h))*60);if(mm===60){mm=0;hh=(hh+1)%24;}
+ document.getElementById('clock').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
+
+/* labels */
+var H1=P(1500,-1300),NJ=P(0,-3500),BK=P(0,3300),CP=P(9300,750);
+var LM=[{n:'North Tower',p:[0,STREET+140,31]},{n:'South Tower',p:[40,STREET+140,88]},{n:'The Sphere',p:[SPH[0],STREET+13,SPH[1]]},{n:'Marriott (3 WTC)',p:[-25,STREET+80,135]},{n:'4 WTC',p:[182,STREET+40,150]},{n:'5 WTC',p:[182,STREET+40,-22]},{n:'6 WTC',p:[-8,STREET+36,-90]},{n:'7 WTC',p:[10,STREET+180,-235]}];
+var lab=document.getElementById('labels');LM.forEach(function(l){l.el=document.createElement('div');l.el.className='v-label';l.el.textContent=l.n;lab.appendChild(l.el);l.v=new T.Vector3(l.p[0],l.p[1],l.p[2]);});
+var DIRS=[['NORTH','5 and 6 World Trade Center'],['NORTH-EAST','5 World Trade Center and Church Street'],['EAST','Church Street'],['SOUTH-EAST','4 World Trade Center'],['SOUTH','The South Tower'],['SOUTH-WEST','The South Tower and the Marriott'],['WEST','The Twin Towers'],['NORTH-WEST','The North Tower']];
+var tmp=new T.Vector3(),occ=null,ray=new T.Ray(),hit=new T.Vector3();
+function updLabels(){var w=viewer.clientWidth,h=viewer.clientHeight;if(!occ)occ=BLD.map(function(b){return new T.Box3(new T.Vector3(b[0],STREET,b[1]),new T.Vector3(b[2],STREET+(b[4]||417),b[3]));});LM.forEach(function(l){tmp.copy(l.v).project(camera);var vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05;
+ if(vis){var d=camera.position.distanceTo(l.v);ray.origin.copy(camera.position);ray.direction.copy(l.v).sub(camera.position).normalize();vis=!occ.some(function(bx){return !bx.containsPoint(l.v)&&ray.intersectBox(bx,hit)&&camera.position.distanceTo(hit)<d-1;});}l.el.style.display=vis?'block':'none';if(vis){l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';}});
+ var yaw=((-camera.rotation.y*180/Math.PI)%360+360)%360,idx=Math.round(yaw/45)%8;document.getElementById('dir').innerHTML='LOOKING '+DIRS[idx][0]+'<span>'+DIRS[idx][1]+'</span>';}
+
+/* look around */
+var yaw=Math.PI/2,pitch=.22,down=false,lx0=0,ly0=0,hint=document.getElementById('hint');
+viewer.addEventListener('pointerdown',function(e){if(e.target.closest('.v-bottom')||e.target.closest('.v-pad'))return;down=true;lx0=e.clientX;ly0=e.clientY;viewer.classList.add('drag');hint.style.opacity=0;viewer.setPointerCapture(e.pointerId);});
+viewer.addEventListener('pointermove',function(e){if(!down)return;var f=camera.fov/H*Math.PI/180;yaw+=(e.clientX-lx0)*f;pitch+=(e.clientY-ly0)*f;pitch=Math.max(-1.2,Math.min(1.2,pitch));lx0=e.clientX;ly0=e.clientY;});
+function up(){down=false;viewer.classList.remove('drag');}
+viewer.addEventListener('pointerup',up);viewer.addEventListener('pointercancel',up);
+viewer.addEventListener('wheel',function(e){e.preventDefault();camera.fov=Math.max(25,Math.min(80,camera.fov+e.deltaY*.03));camera.updateProjectionMatrix();},{passive:false});
+var mv={f:0,s:0};
+function keyMv(e,on){var k=e.key.toLowerCase(),v=on?1:0,used=true;if(k==='arrowup'||k==='w')mv.f=v;else if(k==='arrowdown'||k==='s')mv.f=-v;else if(k==='a')mv.s=-v;else if(k==='d')mv.s=v;else if(k==='arrowleft'){if(on)yaw+=.08;}else if(k==='arrowright'){if(on)yaw-=.08;}else used=false;
+ if(used&&viewer.getBoundingClientRect().top<innerHeight&&viewer.getBoundingClientRect().bottom>0){e.preventDefault();hint.style.opacity=0;}}
+document.addEventListener('keydown',function(e){keyMv(e,true);});document.addEventListener('keyup',function(e){keyMv(e,false);});
+[].forEach.call(document.querySelectorAll('[data-mv]'),function(b){var d=b.dataset.mv;function on(e){e.preventDefault();hint.style.opacity=0;if(d==='f')mv.f=1;if(d==='b')mv.f=-1;if(d==='l')mv.s=-1;if(d==='r')mv.s=1;}function off(){if(d==='f'||d==='b')mv.f=0;else mv.s=0;}
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
+function walk(dt){if(!mv.f&&!mv.s)return;var sp=3.2*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ var x=camera.position.x+(fx*mv.f+rx*mv.s)*sp,z=camera.position.z+(fz*mv.f+rz*mv.s)*sp;x=Math.max(-50,Math.min(200,x));z=Math.max(-50,Math.min(185,z));
+ var blocked=BLD.some(function(b){return x>b[0]-.8&&x<b[2]+.8&&z>b[1]-.8&&z<b[3]+.8;})||Math.hypot(x-SPH[0],z-SPH[1])<13.2;
+ if(!blocked){camera.position.x=x;camera.position.z=z;}goBtns.forEach(function(b){b.classList.remove('on')});}
+function eyeH(){camera.position.y+=(EYE-camera.position.y)*.15;}
+
+var goBtns=[].slice.call(document.querySelectorAll('[data-vp]'));function go(i){var v=VP[i];camera.position.set(v[0],EYE,v[1]);yaw=v[2];pitch=v[3];goBtns.forEach(function(b,j){b.classList.toggle('on',j===i)});hint.style.opacity=0;}
+goBtns.forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.vp);});});
+[].forEach.call(document.querySelectorAll('[data-period]'),function(b){b.addEventListener('click',function(){setPeriod(b.dataset.period);});});go(0);hint.style.opacity='';
+var slider=document.getElementById('time'),play=document.getElementById('play'),playing=false;
+slider.addEventListener('input',function(){setTime(+slider.value);});
+play.addEventListener('click',function(){playing=!playing;play.textContent=playing?'❚❚ Pause':'▶ Play the day';if(playing&&+slider.value>=23.9)slider.value=5;});
+setTime(+slider.value);
+
+function resize(){W=viewer.clientWidth;H=viewer.clientHeight;renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+var last=performance.now();
+(function loop(now){requestAnimationFrame(loop);var dt=Math.min((now-last)/1000,.1);last=now;
+ if(playing){var v=+slider.value+dt*0.9;if(v>=24){v=24;playing=false;play.textContent='▶ Play the day';}slider.value=v;setTime(v);}
+ if(!down&&!playing&&!mv.f&&!mv.s&&hint.style.opacity!=='0')yaw+=dt*.02;
+ walk(dt);eyeH();camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);updLabels();})(last);
+})();
+</script>
+</body></html>
